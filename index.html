@@ -1,0 +1,2240 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#161E2F" />
+    <title>TapUG – Tap. Pay. Go.</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- ======================================================================
+     ICON SPRITE (Lucide-style line icons). Use: <svg class="ic"><use href="#i-name"/></svg>
+     ====================================================================== -->
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <symbol id="i-nfc" viewBox="0 0 24 24">
+        <path
+          d="M6 8.5a5 5 0 0 1 0 7M10 6a9 9 0 0 1 0 12M14 3.5a13 13 0 0 1 0 17M18 1.5a17 17 0 0 1 0 21"
+        />
+      </symbol>
+      <symbol id="i-home" viewBox="0 0 24 24">
+        <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+        <path d="M9 22V12h6v10" />
+      </symbol>
+      <symbol id="i-wallet" viewBox="0 0 24 24">
+        <path
+          d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2"
+        />
+        <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" />
+      </symbol>
+      <symbol id="i-list" viewBox="0 0 24 24">
+        <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
+      </symbol>
+      <symbol id="i-card" viewBox="0 0 24 24">
+        <rect width="20" height="14" x="2" y="5" rx="2" />
+        <path d="M2 10h20" />
+      </symbol>
+      <symbol id="i-user" viewBox="0 0 24 24">
+        <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+        <circle cx="12" cy="7" r="4" />
+      </symbol>
+      <symbol id="i-sliders" viewBox="0 0 24 24">
+        <path
+          d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"
+        />
+      </symbol>
+      <symbol id="i-help" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="10" />
+        <path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01" />
+      </symbol>
+      <symbol id="i-bell" viewBox="0 0 24 24">
+        <path
+          d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"
+        />
+      </symbol>
+      <symbol id="i-eye" viewBox="0 0 24 24">
+        <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
+        <circle cx="12" cy="12" r="3" />
+      </symbol>
+      <symbol id="i-eye-off" viewBox="0 0 24 24">
+        <path
+          d="M9.9 4.2A10 10 0 0 1 12 4c6.5 0 10 8 10 8a17 17 0 0 1-2.2 3.2M6.6 6.6A17 17 0 0 0 2 12s3.5 8 10 8a9.7 9.7 0 0 0 5.4-1.6M2 2l20 20M14.1 14.1a3 3 0 0 1-4.2-4.2"
+        />
+      </symbol>
+      <symbol id="i-send" viewBox="0 0 24 24">
+        <path d="m22 2-7 20-4-9-9-4z" />
+        <path d="M22 2 11 13" />
+      </symbol>
+      <symbol id="i-qr" viewBox="0 0 24 24">
+        <rect width="6" height="6" x="3" y="3" rx="1" />
+        <rect width="6" height="6" x="15" y="3" rx="1" />
+        <rect width="6" height="6" x="3" y="15" rx="1" />
+        <path d="M15 15h2v2M21 15v.01M15 21h3M21 18v3" />
+      </symbol>
+      <symbol id="i-bulb" viewBox="0 0 24 24">
+        <path
+          d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5M9 18h6M10 22h4"
+        />
+      </symbol>
+      <symbol id="i-phone" viewBox="0 0 24 24">
+        <rect width="14" height="20" x="5" y="2" rx="2" />
+        <path d="M12 18h.01" />
+      </symbol>
+      <symbol id="i-call" viewBox="0 0 24 24">
+        <path
+          d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"
+        />
+      </symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24">
+        <path d="M12 5v14M5 12h14" />
+      </symbol>
+      <symbol id="i-x" viewBox="0 0 24 24">
+        <path d="M18 6 6 18M6 6l12 12" />
+      </symbol>
+      <symbol id="i-cart" viewBox="0 0 24 24">
+        <circle cx="8" cy="21" r="1" />
+        <circle cx="19" cy="21" r="1" />
+        <path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h9.6a2 2 0 0 0 2-1.6L23 7H6" />
+      </symbol>
+      <symbol id="i-in" viewBox="0 0 24 24">
+        <path d="M17 7 7 17M17 17H7V7" />
+      </symbol>
+      <symbol id="i-out" viewBox="0 0 24 24">
+        <path d="M7 17 17 7M7 7h10v10" />
+      </symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24">
+        <rect width="18" height="11" x="3" y="11" rx="2" />
+        <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+      </symbol>
+      <symbol id="i-logout" viewBox="0 0 24 24">
+        <path
+          d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"
+        />
+      </symbol>
+      <symbol id="i-search" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="8" />
+        <path d="m21 21-4.3-4.3" />
+      </symbol>
+      <symbol id="i-check" viewBox="0 0 24 24">
+        <path d="M20 6 9 17l-5-5" />
+      </symbol>
+      <symbol id="i-alert" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="10" />
+        <path d="M12 8v4M12 16h.01" />
+      </symbol>
+      <symbol id="i-wifi" viewBox="0 0 24 24">
+        <path
+          d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M2 9a15 15 0 0 1 20 0M12 20h.01"
+        />
+      </symbol>
+      <symbol id="i-drop" viewBox="0 0 24 24">
+        <path
+          d="M12 22a7 7 0 0 0 7-7c0-2-1-4-3-6s-3.5-4-4-6c-.5 2-2 4-4 6s-3 4-3 6a7 7 0 0 0 7 7z"
+        />
+      </symbol>
+      <symbol id="i-tv" viewBox="0 0 24 24">
+        <rect width="20" height="15" x="2" y="7" rx="2" />
+        <path d="m17 2-5 5-5-5" />
+      </symbol>
+      <symbol id="i-zap" viewBox="0 0 24 24">
+        <path d="M13 2 3 14h9l-1 8 10-12h-9z" />
+      </symbol>
+      <symbol id="i-grid" viewBox="0 0 24 24">
+        <rect width="7" height="7" x="3" y="3" rx="1" />
+        <rect width="7" height="7" x="14" y="3" rx="1" />
+        <rect width="7" height="7" x="3" y="14" rx="1" />
+        <rect width="7" height="7" x="14" y="14" rx="1" />
+      </symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24">
+        <path
+          d="M20 13c0 5-3.5 7.5-7.7 8.9a1 1 0 0 1-.6 0C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.2-2.7a1.2 1.2 0 0 1 1.6 0C14.5 3.8 17 5 19 5a1 1 0 0 1 1 1z"
+        />
+      </symbol>
+      <symbol id="i-mail" viewBox="0 0 24 24">
+        <rect width="20" height="16" x="2" y="4" rx="2" />
+        <path d="m22 7-10 6L2 7" />
+      </symbol>
+      <symbol id="i-camera" viewBox="0 0 24 24">
+        <path
+          d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"
+        />
+        <circle cx="12" cy="13" r="3" />
+      </symbol>
+      <symbol id="i-chat" viewBox="0 0 24 24">
+        <path
+          d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"
+        />
+      </symbol>
+      <symbol id="i-inbox" viewBox="0 0 24 24">
+        <path d="M22 12h-6l-2 3h-4l-2-3H2" />
+        <path
+          d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.7 4H7.3a2 2 0 0 0-1.8 1.1z"
+        />
+      </symbol>
+    </svg>
+
+    <!-- ======================================================================
+     UI STATE HOLDERS
+     Hidden checkboxes/radios. They let CSS remember things such as
+     "balance hidden", "dropdown open", "notifications read" and the theme.
+     A JavaScript file can later replace these with proper scripts.
+     ====================================================================== -->
+    <input
+      type="checkbox"
+      id="hide-bal"
+      class="sr-toggle"
+      aria-label="Hide wallet balance"
+    />
+    <input
+      type="checkbox"
+      id="d-profile"
+      class="sr-toggle"
+      aria-label="Open profile menu"
+    />
+    <input
+      type="checkbox"
+      id="notif-read"
+      class="sr-toggle"
+      aria-label="Mark notifications as read"
+    />
+    <form id="tap-form" aria-hidden="true"></form>
+    <form id="qr-form" aria-hidden="true"></form>
+
+    <!-- Welcome toast (fades away on its own) -->
+    <div class="toast" role="status">
+      <svg class="ic ic-sm"><use href="#i-check" /></svg> Welcome back, Paul
+    </div>
+
+    <div class="app">
+      <!-- =================== SIDEBAR (desktop) =================== -->
+      <aside class="sidebar" aria-label="Main navigation">
+        <a class="brand" href="#dashboard">
+          <span class="brand-mark"
+            ><svg class="ic"><use href="#i-nfc" /></svg
+          ></span>
+          <span>TapUG<small>Tap. Pay. Go.</small></span>
+        </a>
+        <nav class="sb-nav">
+          <a class="sb-link" data-nav="dashboard" href="#dashboard"
+            ><svg class="ic"><use href="#i-home" /></svg>Dashboard</a
+          >
+          <a class="sb-link" data-nav="wallet" href="#wallet"
+            ><svg class="ic"><use href="#i-wallet" /></svg>Wallet</a
+          >
+          <a class="sb-link" data-nav="payments" href="#payments"
+            ><svg class="ic"><use href="#i-card" /></svg>Payments</a
+          >
+          <a class="sb-link" data-nav="transactions" href="#transactions"
+            ><svg class="ic"><use href="#i-list" /></svg>Transactions</a
+          >
+          <a class="sb-link" data-nav="profile" href="#profile"
+            ><svg class="ic"><use href="#i-user" /></svg>Profile</a
+          >
+          <a class="sb-link" data-nav="settings" href="#settings"
+            ><svg class="ic"><use href="#i-sliders" /></svg>Settings</a
+          >
+          <a class="sb-link" data-nav="help" href="#help"
+            ><svg class="ic"><use href="#i-help" /></svg>Help &amp; Support</a
+          >
+        </nav>
+        <div class="sb-foot">
+          <strong>Demo mode</strong>
+          <p>Sample data only. No real money moves in this version.</p>
+        </div>
+      </aside>
+
+      <div class="content">
+        <!-- =================== TOP BAR =================== -->
+        <header class="topbar">
+          <a class="brand" href="#dashboard">
+            <span class="brand-mark"
+              ><svg class="ic"><use href="#i-nfc" /></svg
+            ></span>
+            <span>TapUG</span>
+          </a>
+          <div class="greeting">
+            <h2>Hello, Paul</h2>
+            <p>Tap. Pay. Go.</p>
+          </div>
+
+          <div class="top-actions">
+            <label
+              for="m-notif"
+              class="icon-btn"
+              aria-label="Notifications"
+              role="button"
+              tabindex="0"
+            >
+              <svg class="ic"><use href="#i-bell" /></svg
+              ><span class="dot"></span>
+            </label>
+            <label
+              for="d-profile"
+              class="avatar"
+              aria-label="Profile menu"
+              role="button"
+              tabindex="0"
+              >P</label
+            >
+
+            <label for="d-profile" class="dd-bg" aria-hidden="true"></label>
+            <div class="dropdown" role="menu">
+              <div class="dd-head">
+                <strong>Paul</strong><span>0771 234 567</span>
+              </div>
+              <a class="dd-item" href="#profile" role="menuitem"
+                ><svg class="ic ic-sm"><use href="#i-user" /></svg>My profile</a
+              >
+              <a class="dd-item" href="#settings" role="menuitem"
+                ><svg class="ic ic-sm"><use href="#i-sliders" /></svg>Account
+                settings</a
+              >
+              <a class="dd-item" href="#settings" role="menuitem"
+                ><svg class="ic ic-sm"><use href="#i-shield" /></svg>Security</a
+              >
+              <a class="dd-item" href="#help" role="menuitem"
+                ><svg class="ic ic-sm"><use href="#i-help" /></svg>Help and
+                support</a
+              >
+              <a class="dd-item danger" href="#logout" role="menuitem"
+                ><svg class="ic ic-sm"><use href="#i-logout" /></svg>Log out</a
+              >
+            </div>
+          </div>
+        </header>
+
+        <main class="main">
+          <!-- ============================================================
+           PAGE: DASHBOARD
+           ============================================================ -->
+          <section class="page" id="dashboard">
+            <div class="dash">
+              <!-- Wallet balance -->
+              <article class="card balance-card">
+                <div class="bal-top">
+                  <span>Wallet balance</span>
+                  <label
+                    for="hide-bal"
+                    class="eye"
+                    role="button"
+                    tabindex="0"
+                    aria-label="Show or hide balance"
+                  >
+                    <svg class="ic on"><use href="#i-eye" /></svg>
+                    <svg class="ic off"><use href="#i-eye-off" /></svg>
+                  </label>
+                </div>
+                <div class="bal-amount">
+                  <span class="bal-real"><small>UGX</small>184,500</span>
+                  <span class="bal-mask" aria-hidden="true">UGX ••••••</span>
+                </div>
+                <div class="badges">
+                  <span class="badge badge-mtn">MTN MoMo</span>
+                  <span class="badge badge-airtel">Airtel Money</span>
+                </div>
+                <label
+                  for="m-add"
+                  class="btn btn-dark btn-block"
+                  role="button"
+                  tabindex="0"
+                  ><svg class="ic ic-sm"><use href="#i-plus" /></svg>Add
+                  money</label
+                >
+              </article>
+
+              <!-- Tap to pay -->
+              <label for="m-tap" class="tap-card" role="button" tabindex="0">
+                <span class="tap-icon"
+                  ><svg class="ic ic-lg"><use href="#i-nfc" /></svg
+                ></span>
+                <h2>Tap to pay</h2>
+                <p>Hold your phone near the reader</p>
+              </label>
+
+              <!-- Quick actions -->
+              <div class="quick">
+                <label for="m-send" class="qa" role="button" tabindex="0"
+                  ><span class="tile"
+                    ><svg class="ic"><use href="#i-send" /></svg></span
+                  >Send money</label
+                >
+                <label for="m-qr" class="qa" role="button" tabindex="0"
+                  ><span class="tile"
+                    ><svg class="ic"><use href="#i-qr" /></svg></span
+                  >Scan QR</label
+                >
+                <label for="m-bills" class="qa" role="button" tabindex="0"
+                  ><span class="tile"
+                    ><svg class="ic"><use href="#i-bulb" /></svg></span
+                  >Pay bills</label
+                >
+                <label for="m-airtime" class="qa" role="button" tabindex="0"
+                  ><span class="tile"
+                    ><svg class="ic"><use href="#i-phone" /></svg></span
+                  >Buy airtime</label
+                >
+              </div>
+
+              <!-- Recent transactions -->
+              <section class="card recent">
+                <div class="section-head">
+                  <h2>Recent transactions</h2>
+                  <a class="link-btn" href="#transactions">See all</a>
+                </div>
+                <div class="tx-list" style="padding: 0">
+                  <label
+                    for="m-tx1"
+                    class="tx"
+                    data-dir="out"
+                    data-status="completed"
+                  >
+                    <span class="tx-ic"
+                      ><svg class="ic"><use href="#i-cart" /></svg
+                    ></span>
+                    <span class="tx-body"
+                      ><strong>Quality Supermarket</strong
+                      ><span>Today, 10:42 AM</span></span
+                    >
+                    <span class="tx-amt"
+                      >-12,000
+                      <span class="status status-ok">Completed</span></span
+                    >
+                  </label>
+                  <label
+                    for="m-tx2"
+                    class="tx"
+                    data-dir="out"
+                    data-status="completed"
+                  >
+                    <span class="tx-ic slate"
+                      ><svg class="ic"><use href="#i-phone" /></svg
+                    ></span>
+                    <span class="tx-body"
+                      ><strong>Mobile airtime</strong
+                      ><span>Today, 9:15 AM</span></span
+                    >
+                    <span class="tx-amt"
+                      >-5,000
+                      <span class="status status-ok">Completed</span></span
+                    >
+                  </label>
+                  <label
+                    for="m-tx3"
+                    class="tx"
+                    data-dir="in"
+                    data-status="completed"
+                  >
+                    <span class="tx-ic"
+                      ><svg class="ic"><use href="#i-in" /></svg
+                    ></span>
+                    <span class="tx-body"
+                      ><strong>Received from John</strong
+                      ><span>Yesterday, 6:30 PM</span></span
+                    >
+                    <span class="tx-amt"
+                      >+50,000
+                      <span class="status status-ok">Completed</span></span
+                    >
+                  </label>
+                  <label
+                    for="m-tx4"
+                    class="tx"
+                    data-dir="out"
+                    data-status="completed"
+                  >
+                    <span class="tx-ic slate"
+                      ><svg class="ic"><use href="#i-zap" /></svg
+                    ></span>
+                    <span class="tx-body"
+                      ><strong>Electricity payment</strong
+                      ><span>22 Nov, 4:05 PM</span></span
+                    >
+                    <span class="tx-amt"
+                      >-25,000
+                      <span class="status status-ok">Completed</span></span
+                    >
+                  </label>
+                </div>
+              </section>
+            </div>
+          </section>
+
+          <!-- ============================================================
+           PAGE: WALLET
+           ============================================================ -->
+          <section class="page" id="wallet">
+            <div class="page-head">
+              <h1>Wallet</h1>
+              <p>Your balance, linked accounts and activity.</p>
+            </div>
+            <div class="grid-2 wide">
+              <div>
+                <article class="card balance-card">
+                  <div class="bal-top">
+                    <span>Wallet balance</span>
+                    <label
+                      for="hide-bal"
+                      class="eye"
+                      role="button"
+                      tabindex="0"
+                      aria-label="Show or hide balance"
+                    >
+                      <svg class="ic on"><use href="#i-eye" /></svg>
+                      <svg class="ic off"><use href="#i-eye-off" /></svg>
+                    </label>
+                  </div>
+                  <div class="bal-amount">
+                    <span class="bal-real"><small>UGX</small>184,500</span>
+                    <span class="bal-mask" aria-hidden="true">UGX ••••••</span>
+                  </div>
+                  <div class="badges">
+                    <span class="badge badge-mtn">MTN MoMo</span>
+                    <span class="badge badge-airtel">Airtel Money</span>
+                  </div>
+                  <label
+                    for="m-add"
+                    class="btn btn-primary btn-block"
+                    role="button"
+                    tabindex="0"
+                    ><svg class="ic ic-sm"><use href="#i-plus" /></svg>Add
+                    money</label
+                  >
+                </article>
+
+                <section class="card">
+                  <h2>Spending this week</h2>
+                  <p>UGX 42,000 spent across 5 payments.</p>
+                  <div class="bars" aria-label="Daily spending chart">
+                    <div><span style="--h: 35%"></span>Mon</div>
+                    <div><span style="--h: 20%"></span>Tue</div>
+                    <div class="hi"><span style="--h: 90%"></span>Wed</div>
+                    <div><span style="--h: 15%"></span>Thu</div>
+                    <div><span style="--h: 55%"></span>Fri</div>
+                    <div><span style="--h: 40%"></span>Sat</div>
+                    <div><span style="--h: 25%"></span>Sun</div>
+                  </div>
+                </section>
+              </div>
+
+              <div>
+                <section class="card">
+                  <h2>Linked payment methods</h2>
+                  <div class="list-row">
+                    <div class="row-ic">
+                      <span class="tile">MTN</span>
+                      <div>
+                        <strong>MTN MoMo</strong>
+                        <p>+256 77• ••• 123</p>
+                      </div>
+                    </div>
+                    <span class="status status-ok">Linked</span>
+                  </div>
+                  <div class="list-row">
+                    <div class="row-ic">
+                      <span class="tile tile-crimson">Air</span>
+                      <div>
+                        <strong>Airtel Money</strong>
+                        <p>+256 70• ••• 456</p>
+                      </div>
+                    </div>
+                    <span class="status status-ok">Linked</span>
+                  </div>
+                  <div class="list-row">
+                    <div class="row-ic">
+                      <span class="tile tile-slate"
+                        ><svg class="ic"><use href="#i-card" /></svg
+                      ></span>
+                      <div>
+                        <strong>Bank card</strong>
+                        <p>Coming soon</p>
+                      </div>
+                    </div>
+                    <span
+                      class="btn btn-ghost is-disabled"
+                      style="min-height: 40px; padding: 0 16px; font-size: 14px"
+                      >Link</span
+                    >
+                  </div>
+                </section>
+
+                <section class="card">
+                  <div class="section-head">
+                    <h2>Wallet activity</h2>
+                    <a class="link-btn" href="#transactions">See all</a>
+                  </div>
+                  <div class="list-row">
+                    <div class="row-ic">
+                      <span class="tile"
+                        ><svg class="ic"><use href="#i-in" /></svg
+                      ></span>
+                      <div>
+                        <strong>Top-up from MTN MoMo</strong>
+                        <p>20 Nov, 8:10 AM</p>
+                      </div>
+                    </div>
+                    <strong>+100,000</strong>
+                  </div>
+                  <div class="list-row">
+                    <div class="row-ic">
+                      <span class="tile"
+                        ><svg class="ic"><use href="#i-in" /></svg
+                      ></span>
+                      <div>
+                        <strong>Received from John</strong>
+                        <p>Yesterday, 6:30 PM</p>
+                      </div>
+                    </div>
+                    <strong>+50,000</strong>
+                  </div>
+                  <div class="list-row">
+                    <div class="row-ic">
+                      <span class="tile tile-slate"
+                        ><svg class="ic"><use href="#i-out" /></svg
+                      ></span>
+                      <div>
+                        <strong>Quality Supermarket</strong>
+                        <p>Today, 10:42 AM</p>
+                      </div>
+                    </div>
+                    <strong>-12,000</strong>
+                  </div>
+                </section>
+              </div>
+            </div>
+          </section>
+
+          <!-- ============================================================
+           PAGE: PAYMENTS
+           ============================================================ -->
+          <section class="page" id="payments">
+            <div class="page-head">
+              <h1>Payments</h1>
+              <p>Send money, pay in store, settle bills and top up airtime.</p>
+            </div>
+            <div class="quick">
+              <label for="m-send" class="qa" role="button" tabindex="0"
+                ><span class="tile"
+                  ><svg class="ic"><use href="#i-send" /></svg></span
+                >Send money</label
+              >
+              <label for="m-qr" class="qa" role="button" tabindex="0"
+                ><span class="tile"
+                  ><svg class="ic"><use href="#i-qr" /></svg></span
+                >Scan QR</label
+              >
+              <label for="m-bills" class="qa" role="button" tabindex="0"
+                ><span class="tile"
+                  ><svg class="ic"><use href="#i-bulb" /></svg></span
+                >Pay bills</label
+              >
+              <label for="m-airtime" class="qa" role="button" tabindex="0"
+                ><span class="tile"
+                  ><svg class="ic"><use href="#i-phone" /></svg></span
+                >Buy airtime</label
+              >
+            </div>
+
+            <section class="card" style="margin-top: 20px">
+              <h2 style="margin-bottom: 14px">Bill categories</h2>
+              <div class="cat-grid">
+                <label for="m-bills" class="qa" role="button" tabindex="0"
+                  ><span class="tile"
+                    ><svg class="ic"><use href="#i-zap" /></svg></span
+                  >Electricity</label
+                >
+                <label for="m-bills" class="qa" role="button" tabindex="0"
+                  ><span class="tile"
+                    ><svg class="ic"><use href="#i-drop" /></svg></span
+                  >Water</label
+                >
+                <label for="m-bills" class="qa" role="button" tabindex="0"
+                  ><span class="tile"
+                    ><svg class="ic"><use href="#i-wifi" /></svg></span
+                  >Internet</label
+                >
+                <label for="m-bills" class="qa" role="button" tabindex="0"
+                  ><span class="tile"
+                    ><svg class="ic"><use href="#i-tv" /></svg></span
+                  >Television</label
+                >
+                <label for="m-bills" class="qa" role="button" tabindex="0"
+                  ><span class="tile"
+                    ><svg class="ic"><use href="#i-grid" /></svg></span
+                  >Other services</label
+                >
+              </div>
+            </section>
+
+            <section class="card">
+              <h2>Tap to pay</h2>
+              <p style="margin: 4px 0 14px">
+                Pay at a contactless reader using your wallet.
+              </p>
+              <label
+                for="m-tap"
+                class="btn btn-primary"
+                role="button"
+                tabindex="0"
+                ><svg class="ic ic-sm"><use href="#i-nfc" /></svg>Open tap to
+                pay</label
+              >
+            </section>
+          </section>
+
+          <!-- ============================================================
+           PAGE: TRANSACTIONS
+           ============================================================ -->
+          <section class="page" id="transactions">
+            <div class="page-head">
+              <h1>Transactions</h1>
+              <p>Every payment in one place.</p>
+            </div>
+
+            <div class="search">
+              <svg class="ic"><use href="#i-search" /></svg>
+              <!-- Search needs JavaScript (js/app.js). Rows carry data-search hooks for it. -->
+              <input
+                class="input"
+                id="tx-search"
+                type="search"
+                placeholder="Search by name or reference"
+                aria-label="Search transactions"
+              />
+            </div>
+
+            <!-- Filter radios: only one is active; CSS hides rows that do not match -->
+            <input type="radio" name="f" id="f-all" class="sr-toggle" checked />
+            <input type="radio" name="f" id="f-in" class="sr-toggle" />
+            <input type="radio" name="f" id="f-out" class="sr-toggle" />
+            <input type="radio" name="f" id="f-pending" class="sr-toggle" />
+            <input type="radio" name="f" id="f-declined" class="sr-toggle" />
+            <input type="radio" name="f" id="f-refund" class="sr-toggle" />
+            <div class="chips" role="group" aria-label="Filter transactions">
+              <label class="chip" for="f-all">All</label>
+              <label class="chip" for="f-in">Money in</label>
+              <label class="chip" for="f-out">Money out</label>
+              <label class="chip" for="f-pending">Pending</label>
+              <label class="chip" for="f-declined">Declined</label>
+              <label class="chip" for="f-refund">Refunds</label>
+            </div>
+
+            <div class="card tx-list">
+              <label
+                for="m-tx1"
+                class="tx"
+                data-dir="out"
+                data-status="completed"
+                data-search="quality supermarket"
+              >
+                <span class="tx-ic"
+                  ><svg class="ic"><use href="#i-cart" /></svg
+                ></span>
+                <span class="tx-body"
+                  ><strong>Quality Supermarket</strong
+                  ><span>Today, 10:42 AM</span></span
+                >
+                <span class="tx-amt"
+                  >-12,000 <span class="status status-ok">Completed</span></span
+                >
+              </label>
+              <label
+                for="m-tx2"
+                class="tx"
+                data-dir="out"
+                data-status="completed"
+                data-search="mobile airtime"
+              >
+                <span class="tx-ic slate"
+                  ><svg class="ic"><use href="#i-phone" /></svg
+                ></span>
+                <span class="tx-body"
+                  ><strong>Mobile airtime</strong
+                  ><span>Today, 9:15 AM</span></span
+                >
+                <span class="tx-amt"
+                  >-5,000 <span class="status status-ok">Completed</span></span
+                >
+              </label>
+              <label
+                for="m-tx3"
+                class="tx"
+                data-dir="in"
+                data-status="completed"
+                data-search="received from john"
+              >
+                <span class="tx-ic"
+                  ><svg class="ic"><use href="#i-in" /></svg
+                ></span>
+                <span class="tx-body"
+                  ><strong>Received from John</strong
+                  ><span>Yesterday, 6:30 PM</span></span
+                >
+                <span class="tx-amt"
+                  >+50,000 <span class="status status-ok">Completed</span></span
+                >
+              </label>
+              <label
+                for="m-tx4"
+                class="tx"
+                data-dir="out"
+                data-status="completed"
+                data-search="electricity payment"
+              >
+                <span class="tx-ic slate"
+                  ><svg class="ic"><use href="#i-zap" /></svg
+                ></span>
+                <span class="tx-body"
+                  ><strong>Electricity payment</strong
+                  ><span>22 Nov, 4:05 PM</span></span
+                >
+                <span class="tx-amt"
+                  >-25,000 <span class="status status-ok">Completed</span></span
+                >
+              </label>
+              <label
+                for="m-tx5"
+                class="tx"
+                data-dir="out"
+                data-status="declined"
+                data-search="campus canteen"
+              >
+                <span class="tx-ic crimson"
+                  ><svg class="ic"><use href="#i-alert" /></svg
+                ></span>
+                <span class="tx-body"
+                  ><strong>Campus Canteen</strong
+                  ><span>21 Nov, 1:20 PM</span></span
+                >
+                <span class="tx-amt"
+                  >-8,500
+                  <span class="status status-declined">Declined</span></span
+                >
+              </label>
+              <label
+                for="m-tx6"
+                class="tx"
+                data-dir="out"
+                data-status="pending"
+                data-search="sent to nakato"
+              >
+                <span class="tx-ic slate"
+                  ><svg class="ic"><use href="#i-send" /></svg
+                ></span>
+                <span class="tx-body"
+                  ><strong>Sent to Nakato</strong
+                  ><span>20 Nov, 5:48 PM</span></span
+                >
+                <span class="tx-amt"
+                  >-30,000
+                  <span class="status status-pending">Pending</span></span
+                >
+              </label>
+            </div>
+
+            <!-- Empty state (shown by the "Refunds" filter) -->
+            <div class="card empty">
+              <div class="tile">
+                <svg class="ic"><use href="#i-inbox" /></svg>
+              </div>
+              <h3>Nothing here yet</h3>
+              <p>Refunds will appear here when a merchant sends one back.</p>
+            </div>
+          </section>
+
+          <!-- ============================================================
+           PAGE: PROFILE
+           ============================================================ -->
+          <section class="page" id="profile">
+            <div class="page-head"><h1>Profile</h1></div>
+            <div class="grid-2">
+              <section class="card">
+                <div class="profile-hero">
+                  <span class="avatar avatar-lg">P</span>
+                  <div>
+                    <h2>Paul</h2>
+                    <p>TapUG member</p>
+                    <span class="status status-ok" style="margin-top: 6px"
+                      >Verified</span
+                    >
+                  </div>
+                </div>
+              </section>
+              <section class="card">
+                <h2>Account details</h2>
+                <dl class="dl">
+                  <div>
+                    <dt>Full name</dt>
+                    <dd>Paul</dd>
+                  </div>
+                  <div>
+                    <dt>Phone number</dt>
+                    <dd>0757 333 110</dd>
+                  </div>
+                  <div>
+                    <dt>Email</dt>
+                    <dd>Paul@example.com</dd>
+                  </div>
+                  <div>
+                    <dt>Wallet ID</dt>
+                    <dd>TUG-0042-7781</dd>
+                  </div>
+                  <div>
+                    <dt>Member since</dt>
+                    <dd>Jan 2026</dd>
+                  </div>
+                </dl>
+              </section>
+            </div>
+            <section class="card">
+              <h2 style="margin-bottom: 14px">Edit profile</h2>
+              <form
+                action="#ok"
+                method="get"
+                class="grid-2"
+                style="gap: 0 20px"
+              >
+                <div class="field">
+                  <label for="pf-name">Full name</label
+                  ><input
+                    class="input"
+                    id="pf-name"
+                    name="name"
+                    value="Paul"
+                    placeholder="Your name"
+                    required
+                    minlength="2"
+                  /><span class="err">Enter at least 2 characters.</span>
+                </div>
+                <div class="field">
+                  <label for="pf-email">Email</label
+                  ><input
+                    class="input"
+                    id="pf-email"
+                    name="email"
+                    type="email"
+                    value="Paul@example.com"
+                    placeholder="you@example.com"
+                    required
+                  /><span class="err">Enter a valid email address.</span>
+                </div>
+                <div>
+                  <button class="btn btn-primary" type="submit">
+                    Save changes
+                  </button>
+                </div>
+              </form>
+            </section>
+          </section>
+
+          <!-- ============================================================
+           PAGE: SETTINGS
+           ============================================================ -->
+          <section class="page" id="settings">
+            <div class="page-head">
+              <h1>Settings</h1>
+              <p>Manage how TapUG works for you.</p>
+            </div>
+            <div class="grid-2">
+              <div>
+                <section class="card">
+                  <h2>Account preferences</h2>
+                  <div class="field" style="margin-top: 14px">
+                    <label for="set-lang">Language</label>
+                    <select class="input" id="set-lang">
+                      <option>English</option>
+                      <option>Luganda</option>
+                      <option>Swahili</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="set-method">Default payment method</label>
+                    <select class="input" id="set-method">
+                      <option>MTN MoMo</option>
+                      <option>Airtel Money</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="set-cur">Currency</label>
+                    <select class="input" id="set-cur" disabled>
+                      <option>Uganda shilling (UGX)</option>
+                    </select>
+                  </div>
+                </section>
+
+                <section class="card">
+                  <h2>Notification preferences</h2>
+                  <div class="list-row">
+                    <div class="grow">
+                      <strong>Payment alerts</strong>
+                      <p>Every payment in and out</p>
+                    </div>
+                    <label class="switch"
+                      ><input
+                        type="checkbox"
+                        checked
+                        aria-label="Payment alerts" /><span></span
+                    ></label>
+                  </div>
+                  <div class="list-row">
+                    <div class="grow">
+                      <strong>Security alerts</strong>
+                      <p>New logins and changes</p>
+                    </div>
+                    <label class="switch"
+                      ><input
+                        type="checkbox"
+                        checked
+                        aria-label="Security alerts" /><span></span
+                    ></label>
+                  </div>
+                  <div class="list-row">
+                    <div class="grow">
+                      <strong>Offers and news</strong>
+                      <p>Tips and new features</p>
+                    </div>
+                    <label class="switch"
+                      ><input
+                        type="checkbox"
+                        aria-label="Offers and news" /><span></span
+                    ></label>
+                  </div>
+                </section>
+
+                <section class="card">
+                  <h2>Theme</h2>
+                  <p style="margin: 4px 0 14px">
+                    Choose how TapUG looks on this device.
+                  </p>
+                  <input
+                    type="radio"
+                    name="theme"
+                    id="theme-light"
+                    class="sr-toggle"
+                    checked
+                  />
+                  <input
+                    type="radio"
+                    name="theme"
+                    id="theme-dark"
+                    class="sr-toggle"
+                  />
+                  <div class="theme-opt">
+                    <label for="theme-light"
+                      ><span class="swatch light"></span>Light</label
+                    >
+                    <label for="theme-dark"
+                      ><span class="swatch dark"></span>Dark</label
+                    >
+                  </div>
+                </section>
+              </div>
+
+              <div>
+                <section class="card">
+                  <h2>Security</h2>
+                  <div class="list-row">
+                    <div class="grow">
+                      <strong>Ask for PIN on every payment</strong>
+                      <p>Recommended</p>
+                    </div>
+                    <label class="switch"
+                      ><input
+                        type="checkbox"
+                        checked
+                        aria-label="Ask for PIN on every payment" /><span></span
+                    ></label>
+                  </div>
+                  <div class="list-row">
+                    <div class="grow">
+                      <strong>Fingerprint or face unlock</strong>
+                      <p>Use your phone to confirm</p>
+                    </div>
+                    <label class="switch"
+                      ><input
+                        type="checkbox"
+                        aria-label="Biometric unlock" /><span></span
+                    ></label>
+                  </div>
+                  <div class="list-row">
+                    <div class="grow">
+                      <strong>Two-step verification</strong>
+                      <p>Extra code at login</p>
+                    </div>
+                    <label class="switch"
+                      ><input
+                        type="checkbox"
+                        aria-label="Two-step verification" /><span></span
+                    ></label>
+                  </div>
+                </section>
+
+                <section class="card">
+                  <h2 style="margin-bottom: 14px">Change password</h2>
+                  <form action="#confirm" method="get">
+                    <div class="field">
+                      <label for="pw-old">Current password</label
+                      ><input
+                        class="input"
+                        id="pw-old"
+                        type="password"
+                        autocomplete="current-password"
+                        placeholder="Current password"
+                        required
+                      /><span class="err">Enter your current password.</span>
+                    </div>
+                    <div class="field">
+                      <label for="pw-new">New password</label
+                      ><input
+                        class="input"
+                        id="pw-new"
+                        type="password"
+                        autocomplete="new-password"
+                        placeholder="At least 8 characters"
+                        minlength="8"
+                        required
+                      /><span class="err">Use at least 8 characters.</span>
+                    </div>
+                    <div class="field">
+                      <label for="pw-conf">Confirm new password</label
+                      ><input
+                        class="input"
+                        id="pw-conf"
+                        type="password"
+                        autocomplete="new-password"
+                        placeholder="Repeat new password"
+                        minlength="8"
+                        required
+                      /><span class="err">Use at least 8 characters.</span>
+                    </div>
+                    <button class="btn btn-primary btn-block" type="submit">
+                      Update password
+                    </button>
+                  </form>
+                </section>
+              </div>
+            </div>
+          </section>
+
+          <!-- ============================================================
+           PAGE: HELP & SUPPORT
+           ============================================================ -->
+          <section class="page" id="help">
+            <div class="page-head">
+              <h1>Help &amp; support</h1>
+              <p>Answers first, people second.</p>
+            </div>
+            <div class="grid-2">
+              <section class="card">
+                <h2>Frequently asked questions</h2>
+                <details class="faq" open>
+                  <summary>How does tap to pay work?</summary>
+                  <p>
+                    Choose Tap to pay, check the amount and merchant, then
+                    confirm. In this demo version the payment is simulated.
+                  </p>
+                </details>
+                <details class="faq">
+                  <summary>How do I add money to my wallet?</summary>
+                  <p>
+                    Select Add money on the dashboard or wallet page and pick
+                    MTN MoMo or Airtel Money.
+                  </p>
+                </details>
+                <details class="faq">
+                  <summary>Why was my payment declined?</summary>
+                  <p>
+                    Common reasons are low balance, a wrong PIN or a network
+                    timeout. Open the transaction to see the reason.
+                  </p>
+                </details>
+                <details class="faq">
+                  <summary>Is my information safe?</summary>
+                  <p>
+                    TapUG never asks for your PIN by phone or message. Keep
+                    two-step verification switched on.
+                  </p>
+                </details>
+              </section>
+
+              <div>
+                <section class="card">
+                  <h2>Contact support</h2>
+                  <div class="list-row">
+                    <div class="row-ic">
+                      <span class="tile"
+                        ><svg class="ic"><use href="#i-call" /></svg
+                      ></span>
+                      <div>
+                        <strong>Call us</strong>
+                        <p>0800 100 200 (toll-free)</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="list-row">
+                    <div class="row-ic">
+                      <span class="tile"
+                        ><svg class="ic"><use href="#i-mail" /></svg
+                      ></span>
+                      <div>
+                        <strong>Email</strong>
+                        <p>support@tapug.example</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="list-row">
+                    <div class="row-ic">
+                      <span class="tile"
+                        ><svg class="ic"><use href="#i-chat" /></svg
+                      ></span>
+                      <div>
+                        <strong>Live chat</strong>
+                        <p>Daily, 8 AM to 8 PM</p>
+                      </div>
+                    </div>
+                  </div>
+                </section>
+
+                <section class="card">
+                  <h2 style="margin-bottom: 14px">Send a support request</h2>
+                  <form action="#ok" method="get">
+                    <div class="field">
+                      <label for="sp-topic">Topic</label>
+                      <select class="input" id="sp-topic" name="topic">
+                        <option>A payment problem</option>
+                        <option>Add money</option>
+                        <option>My account</option>
+                        <option>Something else</option>
+                      </select>
+                    </div>
+                    <div class="field">
+                      <label for="sp-msg">How can we help?</label
+                      ><textarea
+                        class="input"
+                        id="sp-msg"
+                        name="message"
+                        placeholder="Tell us what happened"
+                        minlength="10"
+                        required
+                      ></textarea
+                      ><span class="err">Write at least 10 characters.</span>
+                    </div>
+                    <button class="btn btn-primary btn-block" type="submit">
+                      Send request
+                    </button>
+                  </form>
+                </section>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <!-- =================== BOTTOM NAVIGATION (mobile / tablet) =================== -->
+    <nav class="bottom-nav" aria-label="Main navigation">
+      <a class="bn" data-nav="dashboard" href="#dashboard"
+        ><svg class="ic"><use href="#i-home" /></svg>Home</a
+      >
+      <a class="bn" data-nav="wallet" href="#wallet"
+        ><svg class="ic"><use href="#i-wallet" /></svg>Wallet</a
+      >
+      <a class="bn" data-nav="payments" href="#payments"
+        ><svg class="ic"><use href="#i-card" /></svg>Pay</a
+      >
+      <a class="bn" data-nav="transactions" href="#transactions"
+        ><svg class="ic"><use href="#i-list" /></svg>Activity</a
+      >
+      <a class="bn" data-nav="profile" href="#profile"
+        ><svg class="ic"><use href="#i-user" /></svg>Profile</a
+      >
+    </nav>
+
+    <!-- ======================================================================
+     MODALS  (each opens from a hidden checkbox + the label that points at it)
+     ====================================================================== -->
+
+    <!-- Notifications -->
+    <input type="checkbox" id="m-notif" class="m-toggle" />
+    <div class="modal">
+      <label for="m-notif" class="modal-bg" aria-label="Close"></label>
+      <div class="sheet">
+        <div class="sheet-head">
+          <h2>Notifications</h2>
+          <label for="m-notif" class="close" aria-label="Close"
+            ><svg class="ic ic-sm"><use href="#i-x" /></svg
+          ></label>
+        </div>
+        <div class="notif unread">
+          <span class="tile"
+            ><svg class="ic"><use href="#i-in" /></svg
+          ></span>
+          <div>
+            <strong>Money received</strong>
+            <p>John sent you UGX 50,000.</p>
+          </div>
+        </div>
+        <div class="notif unread">
+          <span class="tile tile-crimson"
+            ><svg class="ic"><use href="#i-alert" /></svg
+          ></span>
+          <div>
+            <strong>Payment declined</strong>
+            <p>Campus Canteen, UGX 8,500.</p>
+          </div>
+        </div>
+        <div class="notif">
+          <span class="tile tile-slate"
+            ><svg class="ic"><use href="#i-shield" /></svg
+          ></span>
+          <div>
+            <strong>New login</strong>
+            <p>Your account was opened on a new phone.</p>
+          </div>
+        </div>
+        <label
+          for="notif-read"
+          class="btn btn-ghost btn-block"
+          style="margin-top: 14px"
+          role="button"
+          tabindex="0"
+          >Mark all as read</label
+        >
+      </div>
+    </div>
+
+    <!-- Add money -->
+    <input type="checkbox" id="m-add" class="m-toggle" />
+    <div class="modal">
+      <label for="m-add" class="modal-bg" aria-label="Close"></label>
+      <div class="sheet">
+        <div class="sheet-head">
+          <h2>Add money</h2>
+          <label for="m-add" class="close" aria-label="Close"
+            ><svg class="ic ic-sm"><use href="#i-x" /></svg
+          ></label>
+        </div>
+        <form action="#confirm" method="get">
+          <div class="field">
+            <span class="label">Funding method</span>
+            <div class="pills">
+              <label class="pill"
+                ><input type="radio" name="fund" value="mtn" checked /><span
+                  >MTN MoMo</span
+                ></label
+              >
+              <label class="pill"
+                ><input type="radio" name="fund" value="airtel" /><span
+                  >Airtel Money</span
+                ></label
+              >
+              <label class="pill"
+                ><input type="radio" name="fund" value="card" disabled /><span
+                  >Bank card (soon)</span
+                ></label
+              >
+            </div>
+          </div>
+          <div class="field">
+            <label for="add-amt">Amount</label>
+            <div class="prefix-wrap">
+              <span>UGX</span
+              ><input
+                class="input"
+                id="add-amt"
+                name="amount"
+                type="number"
+                inputmode="numeric"
+                min="1000"
+                max="5000000"
+                step="100"
+                placeholder="10000"
+                required
+              />
+            </div>
+            <span class="hint">Minimum UGX 1,000.</span>
+          </div>
+          <button class="btn btn-primary btn-block" type="submit">
+            Continue
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Tap to pay (simulation only) -->
+    <input type="checkbox" id="m-tap" class="m-toggle" form="tap-form" />
+    <div class="modal">
+      <button
+        type="reset"
+        form="tap-form"
+        class="modal-bg"
+        aria-label="Close"
+      ></button>
+      <div class="sheet">
+        <input
+          type="radio"
+          name="tap-state"
+          id="ts-ready"
+          class="sr-toggle"
+          form="tap-form"
+          checked
+        />
+        <input
+          type="radio"
+          name="tap-state"
+          id="ts-proc"
+          class="sr-toggle"
+          form="tap-form"
+        />
+        <input
+          type="radio"
+          name="tap-state"
+          id="ts-fail"
+          class="sr-toggle"
+          form="tap-form"
+        />
+
+        <!-- 1. Ready to pay -->
+        <div class="tp tp-ready">
+          <div class="sheet-head">
+            <h2>Ready to pay</h2>
+            <button
+              type="reset"
+              form="tap-form"
+              class="close"
+              aria-label="Close"
+            >
+              <svg class="ic ic-sm"><use href="#i-x" /></svg>
+            </button>
+          </div>
+          <div class="amount-hero">
+            <p>Amount</p>
+            <strong>UGX 12,000</strong>
+          </div>
+          <dl class="dl">
+            <div>
+              <dt>Merchant</dt>
+              <dd>Quality Supermarket</dd>
+            </div>
+            <div>
+              <dt>Payment method</dt>
+              <dd>MTN MoMo</dd>
+            </div>
+            <div>
+              <dt>Wallet balance</dt>
+              <dd>UGX 184,500</dd>
+            </div>
+          </dl>
+          <div class="btn-row two">
+            <button type="reset" form="tap-form" class="btn btn-ghost">
+              Cancel
+            </button>
+            <label
+              for="ts-proc"
+              class="btn btn-primary"
+              role="button"
+              tabindex="0"
+              >Confirm payment</label
+            >
+          </div>
+          <label
+            for="ts-fail"
+            class="note"
+            style="display: block; cursor: pointer"
+            >Demo only. No NFC payment is made. Tap here to preview a declined
+            payment.</label
+          >
+        </div>
+
+        <!-- 2. Processing, then 3. Success (appears automatically after a short delay) -->
+        <div class="tp tp-proc">
+          <div class="sheet-center">
+            <div class="big-ic wait"><div class="spinner"></div></div>
+            <h2>Processing payment</h2>
+            <p>Keep your phone near the reader.</p>
+          </div>
+          <div class="auto-ok sheet-center">
+            <div class="big-ic ok">
+              <svg class="ic ic-lg"><use href="#i-check" /></svg>
+            </div>
+            <h2>Payment successful</h2>
+            <p>UGX 12,000 paid to Quality Supermarket.</p>
+            <div class="btn-row">
+              <button type="reset" form="tap-form" class="btn btn-primary">
+                Done
+              </button>
+            </div>
+            <div class="note">
+              Simulated result. A real payment needs the NFC and payment
+              backend.
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. Declined -->
+        <div class="tp tp-fail sheet-center">
+          <div class="big-ic bad">
+            <svg class="ic ic-lg"><use href="#i-x" /></svg>
+          </div>
+          <h2>Payment declined</h2>
+          <p>
+            The reader could not confirm this payment. You have not been
+            charged.
+          </p>
+          <div class="btn-row two">
+            <button type="reset" form="tap-form" class="btn btn-ghost">
+              Close
+            </button>
+            <label
+              for="ts-ready"
+              class="btn btn-primary"
+              role="button"
+              tabindex="0"
+              >Try again</label
+            >
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Send money -->
+    <input type="checkbox" id="m-send" class="m-toggle" />
+    <div class="modal">
+      <label for="m-send" class="modal-bg" aria-label="Close"></label>
+      <div class="sheet">
+        <div class="sheet-head">
+          <h2>Send money</h2>
+          <label for="m-send" class="close" aria-label="Close"
+            ><svg class="ic ic-sm"><use href="#i-x" /></svg
+          ></label>
+        </div>
+        <form action="#confirm" method="get">
+          <div class="field">
+            <label for="s-phone">Recipient phone number</label>
+            <input
+              class="input"
+              id="s-phone"
+              name="phone"
+              type="tel"
+              inputmode="tel"
+              placeholder="0771234567"
+              pattern="(\+256|0)7[0-9]{8}"
+              required
+            />
+            <span class="err"
+              >Use a number like 0771234567 or +256771234567.</span
+            >
+          </div>
+          <div class="field">
+            <label for="s-name">Recipient name</label>
+            <input
+              class="input"
+              id="s-name"
+              name="recipient"
+              type="text"
+              placeholder="Full name"
+              minlength="2"
+              required
+            />
+            <span class="err">Enter the recipient's name.</span>
+          </div>
+          <div class="field">
+            <label for="s-amt">Amount</label>
+            <div class="prefix-wrap">
+              <span>UGX</span
+              ><input
+                class="input"
+                id="s-amt"
+                name="amount"
+                type="number"
+                inputmode="numeric"
+                min="500"
+                step="100"
+                placeholder="20000"
+                required
+              />
+            </div>
+            <span class="hint">Minimum UGX 500.</span>
+          </div>
+          <div class="field">
+            <span class="label">Pay from</span>
+            <div class="pills">
+              <label class="pill"
+                ><input type="radio" name="from" value="wallet" checked /><span
+                  >Wallet</span
+                ></label
+              >
+              <label class="pill"
+                ><input type="radio" name="from" value="mtn" /><span
+                  >MTN MoMo</span
+                ></label
+              >
+              <label class="pill"
+                ><input type="radio" name="from" value="airtel" /><span
+                  >Airtel Money</span
+                ></label
+              >
+            </div>
+          </div>
+          <div class="field">
+            <label for="s-note">Description (optional)</label>
+            <input
+              class="input"
+              id="s-note"
+              name="note"
+              type="text"
+              maxlength="60"
+              placeholder="What is this for?"
+            />
+          </div>
+          <button class="btn btn-primary btn-block" type="submit">
+            Continue
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Scan QR -->
+    <input type="checkbox" id="m-qr" class="m-toggle" form="qr-form" />
+    <div class="modal">
+      <button
+        type="reset"
+        form="qr-form"
+        class="modal-bg"
+        aria-label="Close"
+      ></button>
+      <div class="sheet">
+        <input
+          type="radio"
+          name="qr-state"
+          id="qs-perm"
+          class="sr-toggle"
+          form="qr-form"
+          checked
+        />
+        <input
+          type="radio"
+          name="qr-state"
+          id="qs-scan"
+          class="sr-toggle"
+          form="qr-form"
+        />
+        <input
+          type="radio"
+          name="qr-state"
+          id="qs-manual"
+          class="sr-toggle"
+          form="qr-form"
+        />
+        <div class="sheet-head">
+          <h2>Scan QR</h2>
+          <button type="reset" form="qr-form" class="close" aria-label="Close">
+            <svg class="ic ic-sm"><use href="#i-x" /></svg>
+          </button>
+        </div>
+
+        <!-- Camera permission request -->
+        <div class="qp qp-perm sheet-center">
+          <div class="big-ic ok">
+            <svg class="ic ic-lg"><use href="#i-camera" /></svg>
+          </div>
+          <h3>Allow camera access</h3>
+          <p>TapUG uses your camera only to read payment QR codes.</p>
+          <div class="btn-row">
+            <label
+              for="qs-scan"
+              class="btn btn-primary"
+              role="button"
+              tabindex="0"
+              >Allow camera</label
+            >
+            <label
+              for="qs-manual"
+              class="btn btn-ghost"
+              role="button"
+              tabindex="0"
+              >Enter code instead</label
+            >
+          </div>
+        </div>
+
+        <!-- Scanning placeholder -->
+        <div class="qp qp-scan sheet-center">
+          <div class="viewfinder"><i></i><i></i><i></i><i></i></div>
+          <p>Point your camera at the merchant's QR code.</p>
+          <div class="note">
+            Camera preview placeholder. The live camera connects here later.
+          </div>
+          <div class="btn-row">
+            <label
+              for="qs-manual"
+              class="btn btn-ghost"
+              role="button"
+              tabindex="0"
+              >Can't scan? Enter code</label
+            >
+          </div>
+        </div>
+
+        <!-- Fallback: manual entry -->
+        <div class="qp qp-manual">
+          <div class="note" style="margin: 0 0 16px">
+            The camera isn't available, so enter the merchant code shown under
+            the QR.
+          </div>
+          <form action="#confirm" method="get">
+            <div class="field">
+              <label for="q-code">Merchant code</label>
+              <input
+                class="input"
+                id="q-code"
+                name="code"
+                type="text"
+                placeholder="e.g. TUG-48213"
+                pattern="[A-Za-z0-9\-]{5,16}"
+                required
+              />
+              <span class="err">Use 5 to 16 letters, numbers or dashes.</span>
+            </div>
+            <div class="field">
+              <label for="q-amt">Amount</label>
+              <div class="prefix-wrap">
+                <span>UGX</span
+                ><input
+                  class="input"
+                  id="q-amt"
+                  name="amount"
+                  type="number"
+                  inputmode="numeric"
+                  min="500"
+                  step="100"
+                  placeholder="15000"
+                  required
+                />
+              </div>
+            </div>
+            <button class="btn btn-primary btn-block" type="submit">
+              Continue
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pay bills -->
+    <input type="checkbox" id="m-bills" class="m-toggle" />
+    <div class="modal">
+      <label for="m-bills" class="modal-bg" aria-label="Close"></label>
+      <div class="sheet">
+        <div class="sheet-head">
+          <h2>Pay bills</h2>
+          <label for="m-bills" class="close" aria-label="Close"
+            ><svg class="ic ic-sm"><use href="#i-x" /></svg
+          ></label>
+        </div>
+        <form action="#confirm" method="get">
+          <div class="field">
+            <span class="label">Category</span>
+            <div class="pills">
+              <label class="pill"
+                ><input
+                  type="radio"
+                  name="cat"
+                  value="electricity"
+                  checked
+                /><span
+                  ><svg class="ic ic-sm"><use href="#i-zap" /></svg
+                  >Electricity</span
+                ></label
+              >
+              <label class="pill"
+                ><input type="radio" name="cat" value="water" /><span
+                  ><svg class="ic ic-sm"><use href="#i-drop" /></svg>Water</span
+                ></label
+              >
+              <label class="pill"
+                ><input type="radio" name="cat" value="internet" /><span
+                  ><svg class="ic ic-sm"><use href="#i-wifi" /></svg
+                  >Internet</span
+                ></label
+              >
+              <label class="pill"
+                ><input type="radio" name="cat" value="tv" /><span
+                  ><svg class="ic ic-sm"><use href="#i-tv" /></svg
+                  >Television</span
+                ></label
+              >
+              <label class="pill"
+                ><input type="radio" name="cat" value="other" /><span
+                  ><svg class="ic ic-sm"><use href="#i-grid" /></svg>Other</span
+                ></label
+              >
+            </div>
+          </div>
+          <div class="field">
+            <label for="b-acc">Meter or account number</label>
+            <input
+              class="input"
+              id="b-acc"
+              name="account"
+              type="text"
+              inputmode="numeric"
+              placeholder="e.g. 04512398761"
+              pattern="[A-Za-z0-9\-]{5,20}"
+              required
+            />
+            <span class="err">Use 5 to 20 letters or numbers.</span>
+          </div>
+          <div class="field">
+            <label for="b-amt">Amount</label>
+            <div class="prefix-wrap">
+              <span>UGX</span
+              ><input
+                class="input"
+                id="b-amt"
+                name="amount"
+                type="number"
+                inputmode="numeric"
+                min="1000"
+                step="100"
+                placeholder="25000"
+                required
+              />
+            </div>
+            <span class="hint">Minimum UGX 1,000.</span>
+          </div>
+          <div class="field">
+            <span class="label">Pay with</span>
+            <div class="pills">
+              <label class="pill"
+                ><input type="radio" name="pay" value="wallet" checked /><span
+                  >Wallet</span
+                ></label
+              >
+              <label class="pill"
+                ><input type="radio" name="pay" value="mtn" /><span
+                  >MTN MoMo</span
+                ></label
+              >
+              <label class="pill"
+                ><input type="radio" name="pay" value="airtel" /><span
+                  >Airtel Money</span
+                ></label
+              >
+            </div>
+          </div>
+          <button class="btn btn-primary btn-block" type="submit">
+            Continue
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Buy airtime -->
+    <input type="checkbox" id="m-airtime" class="m-toggle" />
+    <div class="modal">
+      <label for="m-airtime" class="modal-bg" aria-label="Close"></label>
+      <div class="sheet">
+        <div class="sheet-head">
+          <h2>Buy airtime</h2>
+          <label for="m-airtime" class="close" aria-label="Close"
+            ><svg class="ic ic-sm"><use href="#i-x" /></svg
+          ></label>
+        </div>
+        <form action="#confirm" method="get">
+          <div class="field">
+            <span class="label">Mobile network</span>
+            <div class="pills">
+              <label class="pill"
+                ><input type="radio" name="net" value="mtn" checked /><span
+                  >MTN</span
+                ></label
+              >
+              <label class="pill"
+                ><input type="radio" name="net" value="airtel" /><span
+                  >Airtel</span
+                ></label
+              >
+              <label class="pill"
+                ><input type="radio" name="net" value="other" /><span
+                  >Other</span
+                ></label
+              >
+            </div>
+          </div>
+          <div class="field">
+            <label for="a-phone">Phone number</label>
+            <input
+              class="input"
+              id="a-phone"
+              name="phone"
+              type="tel"
+              inputmode="tel"
+              placeholder="0771234567"
+              pattern="(\+256|0)7[0-9]{8}"
+              required
+            />
+            <span class="err"
+              >Use a number like 0771234567 or +256771234567.</span
+            >
+          </div>
+          <div class="field">
+            <label for="a-amt">Amount</label>
+            <div class="prefix-wrap">
+              <span>UGX</span
+              ><input
+                class="input"
+                id="a-amt"
+                name="amount"
+                type="number"
+                inputmode="numeric"
+                min="500"
+                max="500000"
+                step="100"
+                placeholder="5000"
+                required
+              />
+            </div>
+            <span class="hint">From UGX 500 to UGX 500,000.</span>
+          </div>
+          <button class="btn btn-primary btn-block" type="submit">
+            Confirm purchase
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Transaction details (one per transaction) -->
+    <input type="checkbox" id="m-tx1" class="m-toggle" />
+    <div class="modal">
+      <label for="m-tx1" class="modal-bg" aria-label="Close"></label>
+      <div class="sheet">
+        <div class="sheet-head">
+          <h2>Transaction details</h2>
+          <label for="m-tx1" class="close" aria-label="Close"
+            ><svg class="ic ic-sm"><use href="#i-x" /></svg
+          ></label>
+        </div>
+        <div class="amount-hero">
+          <strong>-UGX 12,000</strong
+          ><span class="status status-ok">Completed</span>
+        </div>
+        <dl class="dl">
+          <div>
+            <dt>Merchant</dt>
+            <dd>Quality Supermarket</dd>
+          </div>
+          <div>
+            <dt>Transaction ID</dt>
+            <dd>TXN-20261124-0001</dd>
+          </div>
+          <div>
+            <dt>Date and time</dt>
+            <dd>Today, 10:42 AM</dd>
+          </div>
+          <div>
+            <dt>Payment method</dt>
+            <dd>MTN MoMo</dd>
+          </div>
+          <div>
+            <dt>Reference</dt>
+            <dd>TP-QSM-7731</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+
+    <input type="checkbox" id="m-tx2" class="m-toggle" />
+    <div class="modal">
+      <label for="m-tx2" class="modal-bg" aria-label="Close"></label>
+      <div class="sheet">
+        <div class="sheet-head">
+          <h2>Transaction details</h2>
+          <label for="m-tx2" class="close" aria-label="Close"
+            ><svg class="ic ic-sm"><use href="#i-x" /></svg
+          ></label>
+        </div>
+        <div class="amount-hero">
+          <strong>-UGX 5,000</strong
+          ><span class="status status-ok">Completed</span>
+        </div>
+        <dl class="dl">
+          <div>
+            <dt>Merchant</dt>
+            <dd>Mobile airtime</dd>
+          </div>
+          <div>
+            <dt>Transaction ID</dt>
+            <dd>TXN-20261124-0002</dd>
+          </div>
+          <div>
+            <dt>Date and time</dt>
+            <dd>Today, 9:15 AM</dd>
+          </div>
+          <div>
+            <dt>Payment method</dt>
+            <dd>Airtel Money</dd>
+          </div>
+          <div>
+            <dt>Reference</dt>
+            <dd>TP-AIR-2290</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+
+    <input type="checkbox" id="m-tx3" class="m-toggle" />
+    <div class="modal">
+      <label for="m-tx3" class="modal-bg" aria-label="Close"></label>
+      <div class="sheet">
+        <div class="sheet-head">
+          <h2>Transaction details</h2>
+          <label for="m-tx3" class="close" aria-label="Close"
+            ><svg class="ic ic-sm"><use href="#i-x" /></svg
+          ></label>
+        </div>
+        <div class="amount-hero">
+          <strong>+UGX 50,000</strong
+          ><span class="status status-ok">Completed</span>
+        </div>
+        <dl class="dl">
+          <div>
+            <dt>Sender</dt>
+            <dd>John</dd>
+          </div>
+          <div>
+            <dt>Transaction ID</dt>
+            <dd>TXN-20261123-0007</dd>
+          </div>
+          <div>
+            <dt>Date and time</dt>
+            <dd>Yesterday, 6:30 PM</dd>
+          </div>
+          <div>
+            <dt>Payment method</dt>
+            <dd>MTN MoMo</dd>
+          </div>
+          <div>
+            <dt>Reference</dt>
+            <dd>TP-RCV-1184</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+
+    <input type="checkbox" id="m-tx4" class="m-toggle" />
+    <div class="modal">
+      <label for="m-tx4" class="modal-bg" aria-label="Close"></label>
+      <div class="sheet">
+        <div class="sheet-head">
+          <h2>Transaction details</h2>
+          <label for="m-tx4" class="close" aria-label="Close"
+            ><svg class="ic ic-sm"><use href="#i-x" /></svg
+          ></label>
+        </div>
+        <div class="amount-hero">
+          <strong>-UGX 25,000</strong
+          ><span class="status status-ok">Completed</span>
+        </div>
+        <dl class="dl">
+          <div>
+            <dt>Biller</dt>
+            <dd>Electricity payment</dd>
+          </div>
+          <div>
+            <dt>Transaction ID</dt>
+            <dd>TXN-20261122-0003</dd>
+          </div>
+          <div>
+            <dt>Date and time</dt>
+            <dd>22 Nov, 4:05 PM</dd>
+          </div>
+          <div>
+            <dt>Payment method</dt>
+            <dd>MTN MoMo</dd>
+          </div>
+          <div>
+            <dt>Reference</dt>
+            <dd>TP-BILL-6502</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+
+    <input type="checkbox" id="m-tx5" class="m-toggle" />
+    <div class="modal">
+      <label for="m-tx5" class="modal-bg" aria-label="Close"></label>
+      <div class="sheet">
+        <div class="sheet-head">
+          <h2>Transaction details</h2>
+          <label for="m-tx5" class="close" aria-label="Close"
+            ><svg class="ic ic-sm"><use href="#i-x" /></svg
+          ></label>
+        </div>
+        <div class="amount-hero">
+          <strong>UGX 8,500</strong
+          ><span class="status status-declined">Declined</span>
+        </div>
+        <dl class="dl">
+          <div>
+            <dt>Merchant</dt>
+            <dd>Campus Canteen</dd>
+          </div>
+          <div>
+            <dt>Transaction ID</dt>
+            <dd>TXN-20261121-0004</dd>
+          </div>
+          <div>
+            <dt>Date and time</dt>
+            <dd>21 Nov, 1:20 PM</dd>
+          </div>
+          <div>
+            <dt>Payment method</dt>
+            <dd>Airtel Money</dd>
+          </div>
+          <div>
+            <dt>Reference</dt>
+            <dd>TP-QSM-5518</dd>
+          </div>
+          <div>
+            <dt>Reason</dt>
+            <dd>Network timeout</dd>
+          </div>
+        </dl>
+        <div class="note">You were not charged for this payment.</div>
+      </div>
+    </div>
+
+    <input type="checkbox" id="m-tx6" class="m-toggle" />
+    <div class="modal">
+      <label for="m-tx6" class="modal-bg" aria-label="Close"></label>
+      <div class="sheet">
+        <div class="sheet-head">
+          <h2>Transaction details</h2>
+          <label for="m-tx6" class="close" aria-label="Close"
+            ><svg class="ic ic-sm"><use href="#i-x" /></svg
+          ></label>
+        </div>
+        <div class="amount-hero">
+          <strong>-UGX 30,000</strong
+          ><span class="status status-pending">Pending</span>
+        </div>
+        <dl class="dl">
+          <div>
+            <dt>Recipient</dt>
+            <dd>Nakato</dd>
+          </div>
+          <div>
+            <dt>Transaction ID</dt>
+            <dd>TXN-20261120-0009</dd>
+          </div>
+          <div>
+            <dt>Date and time</dt>
+            <dd>20 Nov, 5:48 PM</dd>
+          </div>
+          <div>
+            <dt>Payment method</dt>
+            <dd>MTN MoMo</dd>
+          </div>
+          <div>
+            <dt>Reference</dt>
+            <dd>TP-SND-3307</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+
+    <!-- ======================================================================
+     RESULT DIALOGS (opened by form submits and links through the URL hash)
+     ====================================================================== -->
+
+    <!-- Confirmation before any simulated payment -->
+    <div class="modal" id="confirm">
+      <a href="#dashboard" class="modal-bg" aria-label="Close"></a>
+      <div class="sheet sheet-center">
+        <div class="big-ic wait">
+          <svg class="ic ic-lg"><use href="#i-lock" /></svg>
+        </div>
+        <h2>Confirm this action</h2>
+        <p>Check the details you entered. Nothing is sent until you confirm.</p>
+        <div class="btn-row two">
+          <a href="#dashboard" class="btn btn-ghost">Cancel</a>
+          <a href="#ok" class="btn btn-primary">Confirm</a>
+        </div>
+        <div class="note">
+          Demo mode. No real money moves.
+          <a href="#failed" class="link-btn">Preview an error</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Success -->
+    <div class="modal" id="ok">
+      <a href="#dashboard" class="modal-bg" aria-label="Close"></a>
+      <div class="sheet sheet-center">
+        <div class="big-ic ok">
+          <svg class="ic ic-lg"><use href="#i-check" /></svg>
+        </div>
+        <h2>Done</h2>
+        <p>Your request was submitted successfully.</p>
+        <div class="btn-row">
+          <a href="#dashboard" class="btn btn-primary">Back to dashboard</a>
+        </div>
+        <div class="note">
+          Simulated result. A backend completes real transactions.
+        </div>
+      </div>
+    </div>
+
+    <!-- Error -->
+    <div class="modal" id="failed">
+      <a href="#dashboard" class="modal-bg" aria-label="Close"></a>
+      <div class="sheet sheet-center">
+        <div class="big-ic bad">
+          <svg class="ic ic-lg"><use href="#i-alert" /></svg>
+        </div>
+        <h2>That didn't go through</h2>
+        <p>
+          We couldn't complete this request. Check your connection and try
+          again.
+        </p>
+        <div class="btn-row two">
+          <a href="#dashboard" class="btn btn-ghost">Close</a>
+          <a href="#confirm" class="btn btn-primary">Try again</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Log out confirmation -->
+    <div class="modal" id="logout">
+      <a href="#dashboard" class="modal-bg" aria-label="Close"></a>
+      <div class="sheet sheet-center">
+        <div class="big-ic bad">
+          <svg class="ic ic-lg"><use href="#i-logout" /></svg>
+        </div>
+        <h2>Log out of TapUG?</h2>
+        <p>You will need your PIN to sign back in.</p>
+        <div class="btn-row two">
+          <a href="#dashboard" class="btn btn-ghost">Stay signed in</a>
+          <a href="#loggedout" class="btn btn-danger">Log out</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal" id="loggedout">
+      <a href="#dashboard" class="modal-bg" aria-label="Close"></a>
+      <div class="sheet sheet-center">
+        <div class="big-ic ok">
+          <svg class="ic ic-lg"><use href="#i-check" /></svg>
+        </div>
+        <h2>You're logged out</h2>
+        <p>Demo only. The login screen is built with the backend.</p>
+        <div class="btn-row">
+          <a href="#dashboard" class="btn btn-primary">Back to demo</a>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
