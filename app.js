@@ -1117,6 +1117,13 @@
   var qrScanRadio = document.getElementById("qs-scan");
   var qrManualRadio = document.getElementById("qs-manual");
   var qrPermRadio = document.getElementById("qs-perm");
+  var qrConfirmRadio = document.getElementById("qs-confirm");
+  var qrConfirmPanel = $("#qr-confirm-panel");
+  var qrConfirmMerchant = $("#qr-confirm-merchant");
+  var qrConfirmCode = $("#qr-confirm-code");
+  var qrConfirmAmount = $("#qr-confirm-amount");
+  var qrConfirmPay = $("#qr-confirm-pay");
+  var qrConfirmRescan = $("#qr-confirm-rescan");
   var qrRestartTimer = 0;
 
   function setQrMessage(status, hint) {
@@ -1185,24 +1192,39 @@
     }
     if (!merchant) merchant = parsed.merchant || "";
 
+    // Keep the manual form pre-filled as a fallback if the user cancels.
     var codeInput = $("#q-code");
     var amountInput = $("#q-amt");
     if (codeInput) codeInput.value = parsed.code;
     if (amountInput && parsed.amount) amountInput.value = parsed.amount;
     if (qrManual) qrManual.setAttribute("data-merchant", merchant);
 
-    if (qrManualRadio) qrManualRadio.checked = true;
+    // Populate the payment-options (confirm) panel with the scanned result.
+    if (qrConfirmPanel) {
+      qrConfirmPanel.setAttribute("data-qr-code", parsed.code);
+      qrConfirmPanel.setAttribute("data-qr-amount", parsed.amount || "");
+    }
+    if (qrConfirmMerchant) qrConfirmMerchant.textContent = merchant || parsed.code;
+    if (qrConfirmCode) qrConfirmCode.textContent = parsed.code;
+    if (qrConfirmAmount) {
+      qrConfirmAmount.textContent = parsed.amount
+        ? formatUGX(parsed.amount)
+        : "—";
+    }
 
     setQrMessage(
       merchant ? "QR read: " + merchant : "QR code read",
-      "Check the amount below, then continue."
+      "Review the payment options, then confirm."
     );
 
+    // Stop the camera and show the payment-options panel.
+    stopCamera();
+    if (qrConfirmRadio) qrConfirmRadio.checked = true;
+
     if (parsed.amount) {
-      showToast("QR code read. Check the details, then continue.");
+      showToast("QR code read. Review the payment options, then confirm.");
     } else {
-      showToast("QR code read. Enter the amount, then continue.");
-      if (amountInput) amountInput.focus();
+      showToast("QR code read. Enter the amount manually, then confirm.");
     }
   }
 
@@ -1237,6 +1259,10 @@
         if (qrManual) {
           qrManual.reset();
           qrManual.setAttribute("data-merchant", "");
+        }
+        if (qrConfirmPanel) {
+          qrConfirmPanel.setAttribute("data-qr-code", "");
+          qrConfirmPanel.setAttribute("data-qr-amount", "");
         }
       }, 0);
     });
@@ -1273,6 +1299,53 @@
       } finally {
         setBusy(qrManual, false);
       }
+    });
+  }
+
+  /* ---------- QR payment options (after a successful scan) ---------- */
+
+  if (qrConfirmPay) {
+    qrConfirmPay.addEventListener("click", async function () {
+      if (!currentUser) return;
+      if (!qrConfirmPanel) return;
+      qrConfirmPay.disabled = true;
+      try {
+        var code = qrConfirmPanel.getAttribute("data-qr-code") || "";
+        var amount = Number(qrConfirmPanel.getAttribute("data-qr-amount") || 0);
+        var merchant = qrConfirmMerchant ? qrConfirmMerchant.textContent : "";
+
+        var result = await store.qr({
+          code: code,
+          amount: amount,
+          merchant: merchant
+        });
+        renderAccount(result.account);
+        stopCamera();
+        if (qrManual) {
+          qrManual.reset();
+          qrManual.setAttribute("data-merchant", "");
+        }
+        if (qrConfirmPanel) {
+          qrConfirmPanel.setAttribute("data-qr-code", "");
+          qrConfirmPanel.setAttribute("data-qr-amount", "");
+        }
+        closeToggle("m-qr");
+        openResult({
+          title: "Payment successful",
+          message: result.message
+        });
+      } catch (error) {
+        reportError(error);
+      } finally {
+        qrConfirmPay.disabled = false;
+      }
+    });
+  }
+
+  if (qrConfirmRescan) {
+    qrConfirmRescan.addEventListener("click", function () {
+      if (qrScanRadio) qrScanRadio.checked = true;
+      startCamera();
     });
   }
 

@@ -1933,6 +1933,13 @@
           class="sr-toggle"
           form="qr-form"
         />
+        <input
+          type="radio"
+          name="qr-state"
+          id="qs-confirm"
+          class="sr-toggle"
+          form="qr-form"
+        />
         <div class="sheet-head">
           <h2>Scan QR</h2>
           <button type="reset" form="qr-form" class="close" aria-label="Close">
@@ -2043,6 +2050,33 @@
           </form>
         </div>
       </div>
+    </div>
+
+    <!-- Payment options shown after a successful QR scan -->
+    <div class="qp qp-confirm sheet-center" id="qr-confirm-panel"
+         data-qr-code=""
+         data-qr-amount="">
+      <div class="big-ic ok">
+        <svg class="ic ic-lg"><use href="#i-check" /></svg>
+      </div>
+      <h3>Confirm payment</h3>
+      <p id="qr-confirm-merchant">Quality Supermarket (demo)</p>
+      <p id="qr-confirm-code" style="font-size:13px;color:var(--muted);margin:0 0 14px">TUG-QSM-7731</p>
+      <div class="field" style="margin-bottom:14px">
+        <span class="label">Amount</span>
+        <div class="prefix-wrap"><span>UGX</span><span id="qr-confirm-amount" style="font-weight:700">15,000</span></div>
+      </div>
+      <span class="label">Pay with</span>
+      <div class="pills" style="margin-bottom:14px">
+        <label class="pill"><input type="radio" name="qr-pay" value="wallet" checked /><span>Wallet</span></label>
+        <label class="pill"><input type="radio" name="qr-pay" value="mtn" /><span>MTN label</span></label>
+        <label class="pill"><input type="radio" name="qr-pay" value="airtel" /><span>Airtel label</span></label>
+      </div>
+      <div class="btn-row" style="gap:10px">
+        <button type="button" class="btn btn-primary" id="qr-confirm-pay">Confirm payment</button>
+        <button type="button" class="btn btn-ghost" id="qr-confirm-rescan">Rescan</button>
+      </div>
+      <p class="note" style="margin-top:14px">Simulated demo payment — no real money moves.</p>
     </div>
 
     <!-- Pay bills -->

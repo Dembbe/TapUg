@@ -757,7 +757,7 @@
         passwordHash: await hashPassword(password),
         walletId: walletId,
         since: monthYear(),
-        balance: 184500,
+        balance: 0,
         createdAt: new Date().toISOString()
       };
 
