@@ -287,9 +287,9 @@
       el.textContent = user.since;
     });
 
-    var nameInput = $("#pf-name");
+    var phoneInput = $("#pf-phone");
     var emailInput = $("#pf-email");
-    if (nameInput) nameInput.value = user.name;
+    if (phoneInput) phoneInput.value = user.phone;
     if (emailInput) emailInput.value = user.email;
   }
 
@@ -743,15 +743,11 @@
       clearErrors(registerForm);
       clearAlert();
 
-      var nameInput = $("#reg-name");
       var phoneInput = $("#reg-phone");
       var emailInput = $("#reg-email");
       var passwordInput = $("#reg-pw");
       var confirmInput = $("#reg-pw2");
 
-      var name = nameInput
-        ? nameInput.value.trim().replace(/\s+/g, " ")
-        : "";
       var phone = normalizePhone(phoneInput ? phoneInput.value : "");
       var email = emailInput ? emailInput.value.trim().toLowerCase() : "";
       var password = passwordInput ? passwordInput.value : "";
@@ -759,13 +755,6 @@
       var terms = termsBox ? termsBox.checked : false;
       var valid = true;
 
-      if (name.length < 2) {
-        setFieldError(
-          "reg-name",
-          "Enter your full name (at least 2 characters)."
-        );
-        valid = false;
-      }
       if (!/^07\d{8}$/.test(phone)) {
         setFieldError(
           "reg-phone",
@@ -794,7 +783,6 @@
       setBusy(registerForm, true);
       try {
         var next = await store.register({
-          name: name,
           phone: phone,
           email: email,
           password: password
@@ -834,31 +822,37 @@
       event.preventDefault();
       if (!currentUser) return;
 
-      var nameInput = $("#pf-name");
+      var phoneInput = $("#pf-phone");
       var emailInput = $("#pf-email");
-      var name = nameInput.value.trim().replace(/\s+/g, " ");
+      var phone = normalizePhone(phoneInput.value);
       var email = emailInput.value.trim().toLowerCase();
 
-      if (name.length < 2) {
-        nameInput.setCustomValidity("Enter at least 2 characters.");
-        nameInput.reportValidity();
+      if (!/^07\d{8}$/.test(phone)) {
+        phoneInput.setCustomValidity(
+          "Use a demo phone number like 0771 234 567."
+        );
+        phoneInput.reportValidity();
         return;
       }
-      nameInput.setCustomValidity("");
+      phoneInput.setCustomValidity("");
 
       setBusy(profileForm, true);
       try {
-        var next = await store.updateProfile({ name: name, email: email });
+        var next = await store.updateProfile({ phone: phone, email: email });
         renderAccount(next);
-        showToast("Profile updated.");
+        showToast("Demo profile updated.");
         openResult({
-          title: "Profile updated",
-          message: "Your account details were saved."
+          title: "Demo profile updated",
+          message:
+            "Your demo phone number and email were saved. No other personal details are collected."
         });
       } catch (error) {
         var message =
           (error && error.message) || "We couldn't save your profile.";
-        if (/email/i.test(message)) {
+        if (/phone/i.test(message)) {
+          phoneInput.setCustomValidity(message);
+          phoneInput.reportValidity();
+        } else if (/email/i.test(message)) {
           emailInput.setCustomValidity(message);
           emailInput.reportValidity();
         } else {
@@ -869,7 +863,7 @@
       }
     });
 
-    ["pf-name", "pf-email"].forEach(function (id) {
+    ["pf-phone", "pf-email"].forEach(function (id) {
       var input = document.getElementById(id);
       if (input) {
         input.addEventListener("input", function () {
@@ -983,20 +977,16 @@
       event.preventDefault();
       if (!currentUser) return;
 
-      var phone = $("#s-phone");
-      var recipient = $("#s-name");
+      var recipient = $("#s-recipient");
       var amountInput = $("#s-amt");
-      var note = $("#s-note");
       var from = sendForm.querySelector('[name="from"]:checked');
 
       setBusy(sendForm, true);
       try {
         var result = await store.send({
-          phone: normalizePhone(phone ? phone.value : ""),
-          recipient: recipient ? recipient.value : "",
+          recipient: recipient ? recipient.value : "amina",
           amount: Number(amountInput ? amountInput.value : 0),
-          from: from ? from.value : "wallet",
-          note: note ? note.value : ""
+          from: from ? from.value : "wallet"
         });
         renderAccount(result.account);
         sendForm.reset();
@@ -1021,7 +1011,6 @@
       if (!currentUser) return;
 
       var category = billsForm.querySelector('[name="cat"]:checked');
-      var billAccount = $("#b-acc");
       var amountInput = $("#b-amt");
       var method = billsForm.querySelector('[name="pay"]:checked');
 
@@ -1029,7 +1018,6 @@
       try {
         var result = await store.bill({
           category: category ? category.value : "other",
-          account: billAccount ? billAccount.value : "",
           amount: Number(amountInput ? amountInput.value : 0),
           method: method ? method.value : "wallet"
         });
@@ -1055,15 +1043,13 @@
       event.preventDefault();
       if (!currentUser) return;
 
-      var network = airtimeForm.querySelector('[name="net"]:checked');
-      var phone = $("#a-phone");
+      var demoNetwork = $("#a-phone");
       var amountInput = $("#a-amt");
 
       setBusy(airtimeForm, true);
       try {
         var result = await store.airtime({
-          network: network ? network.value : "mtn",
-          phone: normalizePhone(phone ? phone.value : ""),
+          network: demoNetwork ? demoNetwork.value : "mtn",
           amount: Number(amountInput ? amountInput.value : 0)
         });
         renderAccount(result.account);

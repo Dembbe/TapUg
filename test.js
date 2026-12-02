@@ -1,0 +1,271 @@
+#!/usr/bin/env node
+/* Zero-dependency smoke tests for the TapUG backend and its security controls. */
+"use strict";
+
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
+const http = require("node:http");
+
+const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "tapug-test-"));
+process.env.TAPUG_DATA_DIR = tempDir;
+delete process.env.TAPUG_REQUIRE_HTTPS;
+delete process.env.TAPUG_SECURE_COOKIES;
+
+const app = require("./server");
+app.loadDatabase();
+
+const server = http.createServer(app.createHandler());
+const jar = Object.create(null);
+
+function updateJar(response) {
+  const cookies = response.headers.getSetCookie
+    ? response.headers.getSetCookie()
+    : [];
+  for (const cookie of cookies) {
+    const pair = cookie.split(";")[0];
+    const index = pair.indexOf("=");
+    if (index < 0) continue;
+    const name = pair.slice(0, index);
+    const value = pair.slice(index + 1);
+    if (/Max-Age=0/i.test(cookie)) delete jar[name];
+    else jar[name] = value;
+  }
+}
+
+function cookieHeader() {
+  return Object.keys(jar)
+    .map((name) => name + "=" + jar[name])
+    .join("; ");
+}
+
+function csrf() {
+  return decodeURIComponent(jar.tapug_csrf || "");
+}
+
+async function request(url, options = {}) {
+  const headers = Object.assign(
+    {
+      Accept: "application/json",
+      "Content-Type": "application/json"
+    },
+    options.headers || {}
+  );
+  if (Object.keys(jar).length) headers.Cookie = cookieHeader();
+
+  const response = await fetch(url, {
+    method: options.method || "GET",
+    headers,
+    body: options.body === undefined ? undefined : JSON.stringify(options.body),
+    redirect: "manual"
+  });
+  updateJar(response);
+  return response;
+}
+
+const checks = [];
+function check(name, fn) {
+  checks.push({ name, fn });
+}
+
+check("health endpoint returns security headers and a CSRF cookie", async (base) => {
+  const response = await request(base + "/api/health");
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("x-content-type-options"), "nosniff");
+  assert.equal(response.headers.get("x-frame-options"), "DENY");
+  assert.equal(response.headers.get("referrer-policy"), "same-origin");
+  assert.match(response.headers.get("content-security-policy") || "", /default-src 'self'/);
+  assert.ok(csrf(), "expected tapug_csrf cookie");
+});
+
+check("login works with the demo account", async (base) => {
+  const response = await request(base + "/api/auth/login", {
+    method: "POST",
+    body: {
+      identity: "0757 333 110",
+      password: "tapug1234",
+      remember: true
+    }
+  });
+  assert.equal(response.status, 200);
+  const data = await response.json();
+  assert.equal(data.account.user.name, "Demo user");
+  assert.equal(typeof data.account.user.balance, "number");
+  assert.ok(csrf(), "login should set a fresh CSRF cookie");
+});
+
+check("state-changing requests without CSRF token are blocked", async (base) => {
+  const response = await request(base + "/api/wallet/topup", {
+    method: "POST",
+    body: { amount: 1000, method: "mtn" },
+    headers: { "X-TapUG-CSRF": "" }
+  });
+  assert.equal(response.status, 403);
+});
+
+check("a mismatched origin is blocked", async (base) => {
+  const response = await request(base + "/api/wallet/topup", {
+    method: "POST",
+    body: { amount: 1000, method: "mtn" },
+    headers: { "X-TapUG-CSRF": csrf(), Origin: "https://evil.example" }
+  });
+  assert.equal(response.status, 403);
+});
+
+check("top-up increases the wallet balance", async (base) => {
+  const before = await request(base + "/api/me");
+  const beforeData = await before.json();
+  const response = await request(base + "/api/wallet/topup", {
+    method: "POST",
+    body: { amount: 7000, method: "mtn" },
+    headers: { "X-TapUG-CSRF": csrf() }
+  });
+  assert.equal(response.status, 200);
+  const data = await response.json();
+  assert.equal(
+    data.account.user.balance,
+    beforeData.account.user.balance + 7000
+  );
+  assert.match(data.message, /7,000 added/);
+});
+
+check("payments deduct from the wallet", async (base) => {
+  const before = await request(base + "/api/me");
+  const beforeData = await before.json();
+  const response = await request(base + "/api/payments/qr", {
+    method: "POST",
+    body: { code: "TUG-QSM-7731", amount: 5000 },
+    headers: { "X-TapUG-CSRF": csrf() }
+  });
+  assert.equal(response.status, 200);
+  const data = await response.json();
+  assert.equal(
+    data.account.user.balance,
+    beforeData.account.user.balance - 5000
+  );
+  assert.equal(data.merchant, "Quality Supermarket");
+});
+
+check("transfers only accept fictional demo recipients", async (base) => {
+  const response = await request(base + "/api/wallet/send", {
+    method: "POST",
+    body: {
+      recipient: "amina",
+      phone: "0771234567",
+      note: "real personal note",
+      amount: 1000,
+      from: "wallet"
+    },
+    headers: { "X-TapUG-CSRF": csrf() }
+  });
+  assert.equal(response.status, 200);
+  const data = await response.json();
+  assert.equal(data.transaction.title, "Sent to Amina Nakato (demo)");
+  assert.equal(data.transaction.note, "Simulated demo transfer");
+  assert.doesNotMatch(JSON.stringify(data), /0771234567/);
+  assert.doesNotMatch(JSON.stringify(data), /real personal note/);
+});
+
+check("unknown demo recipients and merchant codes are rejected", async (base) => {
+  const send = await request(base + "/api/wallet/send", {
+    method: "POST",
+    body: { recipient: "My real friend", amount: 1000 },
+    headers: { "X-TapUG-CSRF": csrf() }
+  });
+  assert.equal(send.status, 400);
+
+  const qr = await request(base + "/api/payments/qr", {
+    method: "POST",
+    body: { code: "NOT-A-DEMO-CODE", merchant: "My real shop", amount: 1000 },
+    headers: { "X-TapUG-CSRF": csrf() }
+  });
+  assert.equal(qr.status, 400);
+});
+
+check("a payment larger than the balance is rejected", async (base) => {
+  const response = await request(base + "/api/payments/tap", {
+    method: "POST",
+    body: { merchant: "Test merchant", amount: 999999999 },
+    headers: { "X-TapUG-CSRF": csrf() }
+  });
+  assert.equal(response.status, 400);
+});
+
+check("registration creates a separate account", async (base) => {
+  const freshJar = Object.assign({}, jar);
+  const response = await request(base + "/api/auth/register", {
+    method: "POST",
+    body: {
+      phone: "0779998888",
+      email: "test@example.com",
+      password: "password123"
+    }
+  });
+  assert.equal(response.status, 201);
+  const data = await response.json();
+  assert.equal(data.account.user.name, "Demo user");
+  assert.match(data.account.user.walletId, /^TUG-\d{4}-\d{4}$/);
+  assert.ok(data.account.transactions.length > 0);
+  Object.assign(jar, freshJar);
+});
+
+check("private data and source files are not served", async (base) => {
+  for (const file of ["/data/db.json", "/server.js", "/package.json"]) {
+    const response = await request(base + file);
+    assert.equal(response.status, 404, file + " should not be served");
+  }
+});
+
+check("index.html is served with security headers", async (base) => {
+  const response = await request(base + "/");
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("x-frame-options"), "DENY");
+  assert.match(
+    response.headers.get("content-security-policy") || "",
+    /frame-ancestors 'none'/
+  );
+});
+
+check("logout ends the session", async (base) => {
+  const response = await request(base + "/api/auth/logout", {
+    method: "POST",
+    body: {},
+    headers: { "X-TapUG-CSRF": csrf() }
+  });
+  assert.equal(response.status, 200);
+  const me = await request(base + "/api/me");
+  assert.equal(me.status, 401);
+});
+
+async function main() {
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const base = "http://127.0.0.1:" + server.address().port;
+
+  let failures = 0;
+  for (const item of checks) {
+    try {
+      await item.fn(base);
+      console.log("PASS  " + item.name);
+    } catch (error) {
+      failures++;
+      console.error("FAIL  " + item.name + "\n      " + error.message);
+    }
+  }
+
+  server.close();
+  fs.rmSync(tempDir, { recursive: true, force: true });
+
+  if (failures) {
+    console.error("\n" + failures + " check(s) failed.");
+    process.exit(1);
+  }
+  console.log("\nAll " + checks.length + " checks passed.");
+}
+
+main().catch((error) => {
+  console.error(error);
+  server.close();
+  fs.rmSync(tempDir, { recursive: true, force: true });
+  process.exit(1);
+});

@@ -33,6 +33,18 @@
     other: "Bill payment"
   };
 
+  var DEMO_RECIPIENTS = {
+    amina: "Amina Nakato (demo)",
+    canteen: "Campus Canteen (demo)",
+    rider: "SafeBoda rider (demo)"
+  };
+
+  var DEMO_AIRTIME = {
+    mtn: { network: "MTN", phone: "0771 000 001" },
+    airtel: { network: "Airtel", phone: "0701 000 002" },
+    other: { network: "Other", phone: "0741 000 003" }
+  };
+
   /* ------------------------------------------------------------------ *
    * Errors
    * ------------------------------------------------------------------ */
@@ -117,6 +129,15 @@
       localStorage.setItem(key, JSON.stringify(value));
     } catch (error) {
       /* Storage may be unavailable; the current page still works. */
+    }
+  }
+
+  function csrfToken() {
+    try {
+      var match = document.cookie.match(/(?:^|;\s*)tapug_csrf=([^;]*)/);
+      return match ? decodeURIComponent(match[1]) : "";
+    } catch (error) {
+      return "";
     }
   }
 
@@ -240,11 +261,11 @@
         method: "Airtel Money",
         reference: "TP-AIR-2290",
         category: "airtime",
-        note: "0771 234 567"
+        note: "0771 000 001 (demo)"
       }),
       makeTransaction(userId, {
         dir: "in",
-        title: "Received from John",
+        title: "Received from Demo contact",
         amount: 50000,
         date: new Date(now - 20 * HOUR).toISOString(),
         method: "MTN MoMo",
@@ -259,7 +280,7 @@
         method: "MTN MoMo",
         reference: "TP-BILL-6502",
         category: "bill",
-        note: "04512398761"
+        note: "DEMO-BILL-001"
       }),
       makeTransaction(userId, {
         dir: "in",
@@ -329,7 +350,8 @@
           headers: Object.assign(
             {
               Accept: "application/json",
-              "Content-Type": "application/json"
+              "Content-Type": "application/json",
+              "X-TapUG-CSRF": csrfToken()
             },
             options.headers || {}
           ),
@@ -389,7 +411,6 @@
       var data = await this.request("/api/auth/register", {
         method: "POST",
         body: {
-          name: payload.name,
           phone: payload.phone,
           email: payload.email,
           password: payload.password
@@ -422,11 +443,9 @@
       return this.request("/api/wallet/send", {
         method: "POST",
         body: {
-          phone: payload.phone,
           recipient: payload.recipient,
           amount: payload.amount,
-          from: payload.from,
-          note: payload.note
+          from: payload.from
         }
       });
     }
@@ -447,7 +466,6 @@
         method: "POST",
         body: {
           category: payload.category,
-          account: payload.account,
           amount: payload.amount,
           method: payload.method
         }
@@ -459,7 +477,6 @@
         method: "POST",
         body: {
           network: payload.network,
-          phone: payload.phone,
           amount: payload.amount
         }
       });
@@ -470,7 +487,6 @@
         method: "POST",
         body: {
           code: payload.code,
-          merchant: payload.merchant,
           amount: payload.amount
         }
       });
@@ -479,7 +495,7 @@
     async updateProfile(payload) {
       var data = await this.request("/api/me", {
         method: "PATCH",
-        body: { name: payload.name, email: payload.email }
+        body: { phone: payload.phone, email: payload.email }
       });
       return data.account;
     }
@@ -527,9 +543,9 @@
         if (!hasDemo) {
           users.unshift({
             id: "demo-paul",
-            name: "Paul",
+            name: "Demo user",
             phone: "0757 333 110",
-            email: "paul@example.com",
+            email: "demo@example.com",
             passwordHash: await hashPassword("tapug1234"),
             walletId: "TUG-0042-7781",
             since: "Jan 2026",
@@ -540,6 +556,14 @@
         }
 
         users.forEach(function (user) {
+          if (user.name === "Paul") {
+            user.name = "Demo user";
+            changed = true;
+          }
+          if (String(user.email).toLowerCase() === "paul@example.com") {
+            user.email = "demo@example.com";
+            changed = true;
+          }
           if (typeof user.balance !== "number") {
             user.balance = 184500;
             changed = true;
@@ -680,20 +704,10 @@
     async register(payload) {
       await this.ensure();
 
-      var name = String(payload.name || "")
-        .trim()
-        .replace(/\s+/g, " ")
-        .slice(0, 80);
       var phone = normalizePhone(payload.phone);
       var email = String(payload.email || "").trim().toLowerCase();
       var password = String(payload.password || "");
 
-      if (name.length < 2) {
-        throw new StoreError(
-          "Enter your full name (at least 2 characters).",
-          400
-        );
-      }
       if (!/^07\d{8}$/.test(phone)) {
         throw new StoreError(
           "Use a Ugandan mobile number, for example 0771 234 567.",
@@ -737,7 +751,7 @@
 
       var user = {
         id: makeId("u_"),
-        name: name,
+        name: "Demo user",
         phone: formatPhone(phone),
         email: email,
         passwordHash: await hashPassword(password),
@@ -804,18 +818,13 @@
       await this.ensure();
       var user = this.requireUser();
       var amount = Math.round(Number(payload.amount));
-      var recipient = String(payload.recipient || "")
-        .trim()
-        .replace(/\s+/g, " ")
-        .slice(0, 80);
-      var phone = normalizePhone(payload.phone);
-      var note = String(payload.note || "").trim().slice(0, 60);
+      var recipient = DEMO_RECIPIENTS[String(payload.recipient || "").toLowerCase()];
 
-      if (recipient.length < 2) {
-        throw new StoreError("Enter the recipient's name.", 400);
-      }
-      if (!/^07\d{8}$/.test(phone)) {
-        throw new StoreError("Use a recipient number like 0771 234 567.", 400);
+      if (!recipient) {
+        throw new StoreError(
+          "Choose a fictional demo recipient from the list.",
+          400
+        );
       }
       if (!Number.isFinite(amount) || amount < 500 || amount > 1000000) {
         throw new StoreError(
@@ -844,7 +853,7 @@
         method: method,
         category: "transfer",
         reference: makeReference("SND"),
-        note: note || formatPhone(phone)
+        note: "Simulated demo transfer"
       });
 
       return {
@@ -858,9 +867,14 @@
       await this.ensure();
       var user = this.requireUser();
       var amount = Math.round(Number(payload.amount));
-      var merchant = String(payload.merchant || "TapUG merchant")
-        .trim()
-        .slice(0, 80);
+      var requestedMerchant = String(payload.merchant || "").trim().slice(0, 80);
+      var merchant = Object.keys(MERCHANTS)
+        .map(function (key) {
+          return MERCHANTS[key];
+        })
+        .includes(requestedMerchant)
+        ? requestedMerchant
+        : "Quality Supermarket (demo)";
 
       if (!Number.isFinite(amount) || amount < 500 || amount > 1000000) {
         throw new StoreError("The payment amount is not valid.", 400);
@@ -894,15 +908,8 @@
       var user = this.requireUser();
       var category = String(payload.category || "other").toLowerCase();
       var title = BILL_TITLES[category] || BILL_TITLES.other;
-      var account = String(payload.account || "").trim().slice(0, 24);
       var amount = Math.round(Number(payload.amount));
 
-      if (!/^[A-Za-z0-9-]{5,20}$/.test(account)) {
-        throw new StoreError(
-          "Enter a valid meter or account number (5–20 characters).",
-          400
-        );
-      }
       if (!Number.isFinite(amount) || amount < 1000 || amount > 2000000) {
         throw new StoreError(
           "Enter an amount between UGX 1,000 and UGX 2,000,000.",
@@ -930,7 +937,7 @@
         method: method,
         category: "bill",
         reference: makeReference("BILL"),
-        note: account
+        note: "Simulated demo bill payment"
       });
 
       return {
@@ -943,12 +950,14 @@
     async airtime(payload) {
       await this.ensure();
       var user = this.requireUser();
-      var network = String(payload.network || "MTN").toUpperCase();
-      var phone = normalizePhone(payload.phone);
+      var demo = DEMO_AIRTIME[String(payload.network || "").toLowerCase()];
       var amount = Math.round(Number(payload.amount));
 
-      if (!/^07\d{8}$/.test(phone)) {
-        throw new StoreError("Use a phone number like 0771 234 567.", 400);
+      if (!demo) {
+        throw new StoreError(
+          "Choose a fictional demo network from the list.",
+          400
+        );
       }
       if (!Number.isFinite(amount) || amount < 500 || amount > 500000) {
         throw new StoreError(
@@ -967,10 +976,10 @@
         dir: "out",
         title: "Mobile airtime",
         amount: amount,
-        method: network + " airtime",
+        method: demo.network + " airtime",
         category: "airtime",
         reference: makeReference("AIR"),
-        note: formatPhone(phone)
+        note: demo.phone + " (demo)"
       });
 
       return {
@@ -979,9 +988,11 @@
         message:
           "UGX " +
           formatUGX(amount) +
-          " airtime sent to " +
-          formatPhone(phone) +
-          "."
+          " simulated airtime for " +
+          demo.phone +
+          " (" +
+          demo.network +
+          " demo)."
       };
     }
 
@@ -989,12 +1000,11 @@
       await this.ensure();
       var user = this.requireUser();
       var code = String(payload.code || "").trim().toUpperCase();
-      var merchant = String(payload.merchant || "").trim().slice(0, 80);
       var amount = Math.round(Number(payload.amount));
 
-      if (!/^[A-Z0-9-]{4,32}$/.test(code)) {
+      if (!/^[A-Z0-9-]{4,32}$/.test(code) || !MERCHANTS[code]) {
         throw new StoreError(
-          "This QR code is not a valid TapUG merchant code.",
+          "This is not one of the fictional demo merchant codes. Choose one from the list.",
           400
         );
       }
@@ -1011,8 +1021,7 @@
         );
       }
 
-      var merchantName =
-        MERCHANTS[code] || merchant || "QR merchant";
+      var merchantName = MERCHANTS[code];
 
       var result = this.addTransaction(user, {
         dir: "out",
@@ -1040,14 +1049,14 @@
     async updateProfile(payload) {
       await this.ensure();
       var user = this.requireUser();
-      var name = String(payload.name || "")
-        .trim()
-        .replace(/\s+/g, " ")
-        .slice(0, 80);
+      var phone = normalizePhone(payload.phone);
       var email = String(payload.email || "").trim().toLowerCase();
 
-      if (name.length < 2) {
-        throw new StoreError("Enter at least 2 characters.", 400);
+      if (!/^07\d{8}$/.test(phone)) {
+        throw new StoreError(
+          "Use a demo phone number like 0771 234 567.",
+          400
+        );
       }
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
         throw new StoreError("Enter a valid email address.", 400);
@@ -1064,6 +1073,19 @@
         users.some(function (item) {
           return (
             item.id !== stored.id &&
+            normalizePhone(item.phone) === phone
+          );
+        })
+      ) {
+        throw new StoreError(
+          "That phone number is already used by another account.",
+          409
+        );
+      }
+      if (
+        users.some(function (item) {
+          return (
+            item.id !== stored.id &&
             String(item.email).toLowerCase() === email
           );
         })
@@ -1074,7 +1096,8 @@
         );
       }
 
-      stored.name = name;
+      stored.name = "Demo user";
+      stored.phone = formatPhone(phone);
       stored.email = email;
       writeJson(USERS_KEY, users);
       return this.account(stored);

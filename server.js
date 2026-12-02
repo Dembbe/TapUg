@@ -26,7 +26,46 @@ const DATA_DIR = process.env.TAPUG_DATA_DIR
 const DB_FILE = path.join(DATA_DIR, "db.json");
 const PORT = Number(process.env.PORT || 3000);
 const HOST = process.env.HOST || "0.0.0.0";
-const FORCE_SECURE = process.env.TAPUG_SECURE_COOKIES === "1";
+const FORCE_SECURE =
+  process.env.TAPUG_SECURE_COOKIES === "1" ||
+  process.env.NODE_ENV === "production";
+const REQUIRE_HTTPS = process.env.TAPUG_REQUIRE_HTTPS === "1" || FORCE_SECURE;
+const CSRF_HEADER = "x-tapug-csrf";
+const CSRF_COOKIE = "tapug_csrf";
+
+const SECURITY_HEADERS = {
+  "X-Content-Type-Options": "nosniff",
+  "X-Frame-Options": "DENY",
+  "Referrer-Policy": "same-origin",
+  "Cross-Origin-Opener-Policy": "same-origin",
+  "Cross-Origin-Resource-Policy": "same-origin",
+  "Permissions-Policy": "camera=(self), microphone=(), geolocation=(), payment=(), usb=()",
+  "Content-Security-Policy": [
+    "default-src 'self'",
+    "base-uri 'self'",
+    "object-src 'none'",
+    "frame-ancestors 'none'",
+    "form-action 'self'",
+    "script-src 'self'",
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob:",
+    "media-src 'self' blob:",
+    "connect-src 'self'"
+  ].join("; ")
+};
+
+const RATE_LIMITS = {
+  "POST /api/auth/login": { windowMs: 10 * 60 * 1000, max: 12 },
+  "POST /api/auth/register": { windowMs: 60 * 60 * 1000, max: 8 },
+  "POST /api/me/password": { windowMs: 60 * 60 * 1000, max: 8 },
+  "POST /api/wallet/topup": { windowMs: 60 * 60 * 1000, max: 30 },
+  "POST /api/wallet/send": { windowMs: 60 * 60 * 1000, max: 30 },
+  "POST /api/payments/tap": { windowMs: 60 * 60 * 1000, max: 30 },
+  "POST /api/payments/bill": { windowMs: 60 * 60 * 1000, max: 30 },
+  "POST /api/payments/airtime": { windowMs: 60 * 60 * 1000, max: 30 },
+  "POST /api/payments/qr": { windowMs: 60 * 60 * 1000, max: 30 }
+};
+const rateBuckets = new Map();
 
 const SESSION_TTL_REMEMBER = 30 * 24 * 60 * 60 * 1000; // 30 days
 const SESSION_TTL_DEFAULT = 12 * 60 * 60 * 1000; // 12 hours
@@ -47,6 +86,20 @@ const BILL_TITLES = {
   internet: "Internet subscription",
   tv: "Television subscription",
   other: "Bill payment"
+};
+
+/* The demo never accepts free-text people or account numbers. These fictional
+   presets are the only values that can appear in a transfer, bill or airtime. */
+const DEMO_RECIPIENTS = {
+  amina: "Amina Nakato (demo)",
+  canteen: "Campus Canteen (demo)",
+  rider: "SafeBoda rider (demo)"
+};
+
+const DEMO_AIRTIME = {
+  mtn: { network: "MTN", phone: "0771 000 001" },
+  airtel: { network: "Airtel", phone: "0701 000 002" },
+  other: { network: "Other", phone: "0741 000 003" }
 };
 
 /* ------------------------------------------------------------------ *
@@ -190,11 +243,11 @@ function sampleTransactions(userId, now) {
       method: "Airtel Money",
       reference: "TP-AIR-2290",
       category: "airtime",
-      note: "0771 234 567"
+      note: "0771 000 001 (demo)"
     }),
     transaction(userId, {
       dir: "in",
-      title: "Received from John",
+      title: "Received from Demo contact",
       amount: 50000,
       date: new Date(now - 20 * HOUR).toISOString(),
       method: "MTN MoMo",
@@ -209,7 +262,7 @@ function sampleTransactions(userId, now) {
       method: "MTN MoMo",
       reference: "TP-BILL-6502",
       category: "bill",
-      note: "04512398761"
+      note: "DEMO-BILL-001"
     }),
     transaction(userId, {
       dir: "in",
@@ -235,9 +288,9 @@ function sampleTransactions(userId, now) {
 function seedDatabase() {
   const demo = {
     id: "demo-paul",
-    name: "Paul",
+    name: "Demo user",
     phone: "0757 333 110",
-    email: "paul@example.com",
+    email: "demo@example.com",
     passwordHash: hashPassword("tapug1234"),
     walletId: "TUG-0042-7781",
     since: "Jan 2026",
@@ -266,6 +319,14 @@ function loadDatabase() {
             ? parsed.sessions
             : {}
       };
+
+      /* Remove the old hard-coded personal-looking demo identity. */
+      db.users.forEach((user) => {
+        if (user.name === "Paul") user.name = "Demo user";
+        if (String(user.email).toLowerCase() === "paul@example.com") {
+          user.email = "demo@example.com";
+        }
+      });
       return;
     }
   } catch (error) {
@@ -383,9 +444,11 @@ function cookieAttributes(req, remember) {
 
 function setSessionCookies(req, res, token, remember) {
   const attributes = cookieAttributes(req, remember);
+  const csrfToken = crypto.randomBytes(24).toString("hex");
   res.setHeader("Set-Cookie", [
     "tapug_sid=" + token + "; HttpOnly; " + attributes,
-    "tapug_hint=1; " + attributes
+    "tapug_hint=1; " + attributes,
+    CSRF_COOKIE + "=" + csrfToken + "; " + attributes
   ]);
 }
 
@@ -393,8 +456,58 @@ function clearSessionCookies(res) {
   const base = "Path=/; SameSite=Lax; Max-Age=0";
   res.setHeader("Set-Cookie", [
     "tapug_sid=; HttpOnly; " + base,
-    "tapug_hint=; " + base
+    "tapug_hint=; " + base,
+    CSRF_COOKIE + "=; " + base
   ]);
+}
+
+function csrfTokenFromRequest(req) {
+  const header = String(req.headers[CSRF_HEADER] || "");
+  const cookie = parseCookies(req.headers.cookie)[CSRF_COOKIE] || "";
+  return header && cookie && header === cookie;
+}
+
+function requireCsrf(req) {
+  if (req.method === "GET" || req.method === "HEAD") return;
+  if (!csrfTokenFromRequest(req)) {
+    throw new HttpError(403, "Your session expired. Reload the page and try again.");
+  }
+}
+
+function clientKey(req) {
+  const forwarded = String(req.headers["x-forwarded-for"] || "");
+  const address = forwarded.split(",")[0].trim();
+  return address || (req.socket && req.socket.remoteAddress) || "unknown";
+}
+
+function enforceRateLimit(req, route) {
+  const rule = RATE_LIMITS[route];
+  if (!rule) return;
+
+  const key = route + "|" + clientKey(req);
+  const now = Date.now();
+  const entry = rateBuckets.get(key) || { start: now, count: 0 };
+  if (now - entry.start >= rule.windowMs) {
+    entry.start = now;
+    entry.count = 0;
+  }
+  entry.count += 1;
+  rateBuckets.set(key, entry);
+
+  if (rateBuckets.size > 2000) {
+    for (const [bucketKey, value] of rateBuckets) {
+      if (now - value.start >= value.windowMs) rateBuckets.delete(bucketKey);
+    }
+  }
+
+  if (entry.count > rule.max) {
+    const error = new HttpError(
+      429,
+      "Too many attempts. Please wait a few minutes and try again."
+    );
+    error.retryAfter = Math.ceil((rule.windowMs - (now - entry.start)) / 1000);
+    throw error;
+  }
 }
 
 /* ------------------------------------------------------------------ *
@@ -454,24 +567,36 @@ function addDemoHistory(user) {
 /* ------------------------------------------------------------------ *
  * HTTP helpers
  * ------------------------------------------------------------------ */
-function sendJson(res, status, data) {
+function sendJson(res, status, data, extraHeaders) {
   const body = JSON.stringify(data);
-  res.writeHead(status, {
-    "Content-Type": "application/json; charset=utf-8",
-    "Content-Length": Buffer.byteLength(body),
-    "Cache-Control": "no-store",
-    "X-Content-Type-Options": "nosniff",
-    "Referrer-Policy": "same-origin"
-  });
+  res.writeHead(
+    status,
+    Object.assign(
+      {
+        "Content-Type": "application/json; charset=utf-8",
+        "Content-Length": Buffer.byteLength(body),
+        "Cache-Control": "no-store",
+        "Pragma": "no-cache"
+      },
+      SECURITY_HEADERS,
+      extraHeaders || {}
+    )
+  );
   res.end(body);
 }
 
-function sendText(res, status, text) {
-  res.writeHead(status, {
-    "Content-Type": "text/plain; charset=utf-8",
-    "Content-Length": Buffer.byteLength(text),
-    "X-Content-Type-Options": "nosniff"
-  });
+function sendText(res, status, text, contentType) {
+  res.writeHead(
+    status,
+    Object.assign(
+      {
+        "Content-Type": contentType || "text/plain; charset=utf-8",
+        "Content-Length": Buffer.byteLength(text),
+        "Cache-Control": "no-store"
+      },
+      SECURITY_HEADERS
+    )
+  );
   res.end(text);
 }
 
@@ -509,17 +634,10 @@ function readJson(req) {
 async function handleRegister(req, res) {
   const body = await readJson(req);
 
-  const name = String(body.name || "")
-    .trim()
-    .replace(/\s+/g, " ")
-    .slice(0, 80);
   const phone = normalizePhone(body.phone);
   const email = String(body.email || "").trim().toLowerCase();
   const password = String(body.password || "");
 
-  if (name.length < 2) {
-    throw badRequest("Enter your full name (at least 2 characters).");
-  }
   if (!/^07\d{8}$/.test(phone)) {
     throw badRequest("Use a Ugandan mobile number, for example 0771 234 567.");
   }
@@ -547,7 +665,7 @@ async function handleRegister(req, res) {
 
   const user = {
     id: randomId("u_"),
-    name: name,
+    name: "Demo user",
     phone: formatPhone(phone),
     email: email,
     passwordHash: hashPassword(password),
@@ -607,17 +725,23 @@ async function handleProfileUpdate(req, res) {
   const session = requireUser(req);
   const body = await readJson(req);
 
-  const name = String(body.name || "")
-    .trim()
-    .replace(/\s+/g, " ")
-    .slice(0, 80);
+  const phone = normalizePhone(body.phone);
   const email = String(body.email || "").trim().toLowerCase();
 
-  if (name.length < 2) {
-    throw badRequest("Enter your full name (at least 2 characters).");
+  if (!/^07\d{8}$/.test(phone)) {
+    throw badRequest("Use a demo phone number like 0771 234 567.");
   }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
     throw badRequest("Enter a valid email address.");
+  }
+  if (
+    db.users.some(
+      (user) =>
+        user.id !== session.user.id &&
+        normalizePhone(user.phone) === phone
+    )
+  ) {
+    throw conflict("That phone number is already used by another account.");
   }
   if (
     db.users.some(
@@ -629,7 +753,8 @@ async function handleProfileUpdate(req, res) {
     throw conflict("That email is already used by another account.");
   }
 
-  session.user.name = name;
+  session.user.name = "Demo user";
+  session.user.phone = formatPhone(phone);
   session.user.email = email;
   saveDatabase();
   sendJson(res, 200, { account: accountFor(session.user) });
@@ -694,17 +819,12 @@ async function handleSend(req, res) {
   const session = requireUser(req);
   const body = await readJson(req);
 
-  const recipient = String(body.recipient || "")
-    .trim()
-    .replace(/\s+/g, " ")
-    .slice(0, 80);
-  const phone = normalizePhone(body.phone);
+  const recipientKey = String(body.recipient || "").toLowerCase();
+  const recipient = DEMO_RECIPIENTS[recipientKey];
   const amount = parseAmount(body.amount, 500, 1000000);
-  const note = String(body.note || "").trim().slice(0, 60);
 
-  if (recipient.length < 2) throw badRequest("Enter the recipient's name.");
-  if (!/^07\d{8}$/.test(phone)) {
-    throw badRequest("Use a recipient number like 0771 234 567.");
+  if (!recipient) {
+    throw badRequest("Choose a fictional demo recipient from the list.");
   }
   if (amount === null) {
     throw badRequest("Enter an amount between UGX 500 and UGX 1,000,000.");
@@ -729,7 +849,7 @@ async function handleSend(req, res) {
     method: method,
     category: "transfer",
     reference: makeReference("SND"),
-    note: note || formatPhone(phone),
+    note: "Simulated demo transfer",
     reason: ""
   });
 
@@ -745,9 +865,10 @@ async function handleTapPayment(req, res) {
   const session = requireUser(req);
   const body = await readJson(req);
 
-  const merchant = String(body.merchant || "TapUG merchant")
-    .trim()
-    .slice(0, 80);
+  const requestedMerchant = String(body.merchant || "").trim().slice(0, 80);
+  const merchant = Object.values(MERCHANTS).includes(requestedMerchant)
+    ? requestedMerchant
+    : "Quality Supermarket (demo)";
   const amount = parseAmount(body.amount, 500, 1000000);
 
   if (amount === null) {
@@ -783,12 +904,8 @@ async function handleBillPayment(req, res) {
 
   const category = String(body.category || "other").toLowerCase();
   const title = BILL_TITLES[category] || BILL_TITLES.other;
-  const account = String(body.account || "").trim().slice(0, 24);
   const amount = parseAmount(body.amount, 1000, 2000000);
 
-  if (!/^[A-Za-z0-9-]{5,20}$/.test(account)) {
-    throw badRequest("Enter a valid meter or account number (5–20 characters).");
-  }
   if (amount === null) {
     throw badRequest("Enter an amount between UGX 1,000 and UGX 2,000,000.");
   }
@@ -812,7 +929,7 @@ async function handleBillPayment(req, res) {
     method: method,
     category: "bill",
     reference: makeReference("BILL"),
-    note: account
+    note: "Simulated demo bill payment"
   });
 
   sendJson(res, 200, {
@@ -826,12 +943,12 @@ async function handleAirtime(req, res) {
   const session = requireUser(req);
   const body = await readJson(req);
 
-  const network = String(body.network || "MTN").toUpperCase();
-  const phone = normalizePhone(body.phone);
+  const networkKey = String(body.network || "").toLowerCase();
+  const demo = DEMO_AIRTIME[networkKey];
   const amount = parseAmount(body.amount, 500, 500000);
 
-  if (!/^07\d{8}$/.test(phone)) {
-    throw badRequest("Use a phone number like 0771 234 567.");
+  if (!demo) {
+    throw badRequest("Choose a fictional demo network from the list.");
   }
   if (amount === null) {
     throw badRequest("Enter an amount between UGX 500 and UGX 500,000.");
@@ -846,17 +963,23 @@ async function handleAirtime(req, res) {
     dir: "out",
     title: "Mobile airtime",
     amount: amount,
-    method: network + " airtime",
+    method: demo.network + " airtime",
     category: "airtime",
     reference: makeReference("AIR"),
-    note: formatPhone(phone)
+    note: demo.phone + " (demo)"
   });
 
   sendJson(res, 200, {
     account: accountFor(session.user),
     transaction: entry,
     message:
-      "UGX " + formatUGX(amount) + " airtime sent to " + formatPhone(phone) + "."
+      "UGX " +
+      formatUGX(amount) +
+      " simulated airtime for " +
+      demo.phone +
+      " (" +
+      demo.network +
+      " demo)."
   });
 }
 
@@ -865,11 +988,12 @@ async function handleQrPayment(req, res) {
   const body = await readJson(req);
 
   const code = String(body.code || "").trim().toUpperCase();
-  const suppliedMerchant = String(body.merchant || "").trim().slice(0, 80);
   const amount = parseAmount(body.amount, 500, 5000000);
 
-  if (!/^[A-Z0-9-]{4,32}$/.test(code)) {
-    throw badRequest("This QR code is not a valid TapUG merchant code.");
+  if (!/^[A-Z0-9-]{4,32}$/.test(code) || !MERCHANTS[code]) {
+    throw badRequest(
+      "This is not one of the fictional demo merchant codes. Choose one from the list."
+    );
   }
   if (amount === null) {
     throw badRequest("Enter an amount between UGX 500 and UGX 5,000,000.");
@@ -880,7 +1004,7 @@ async function handleQrPayment(req, res) {
     );
   }
 
-  const merchant = MERCHANTS[code] || suppliedMerchant || "QR merchant";
+  const merchant = MERCHANTS[code];
 
   const entry = addTransaction(session.user, {
     dir: "out",
@@ -911,16 +1035,51 @@ function handleMerchantLookup(req, res, code) {
   sendJson(res, 200, { code: normalized, merchant: merchant });
 }
 
+function ensureCsrfCookie(req, res) {
+  const cookies = parseCookies(req.headers.cookie);
+  if (cookies[CSRF_COOKIE]) return;
+  const token = crypto.randomBytes(24).toString("hex");
+  res.setHeader(
+    "Set-Cookie",
+    CSRF_COOKIE + "=" + token + "; " + cookieAttributes(req, false)
+  );
+}
+
+function requireSameOrigin(req) {
+  const origin = String(req.headers.origin || "");
+  if (!origin) return;
+  let originHost = "";
+  try {
+    originHost = new URL(origin).host;
+  } catch (error) {
+    throw new HttpError(403, "The request origin is not valid.");
+  }
+  if (originHost !== String(req.headers.host || "")) {
+    throw new HttpError(403, "The request came from another site.");
+  }
+}
+
 /* ------------------------------------------------------------------ *
  * Router
  * ------------------------------------------------------------------ */
 async function handleApi(req, res, url) {
   const route = req.method + " " + url.pathname;
+  enforceRateLimit(req, route);
 
   if (route === "GET /api/health") {
-    sendJson(res, 200, { ok: true, name: "TapUG demo API" });
+    ensureCsrfCookie(req, res);
+    sendJson(res, 200, {
+      ok: true,
+      name: "TapUG demo API",
+      secure: isSecureRequest(req)
+    });
     return;
   }
+
+  if (req.method !== "GET" && req.method !== "HEAD") {
+    requireSameOrigin(req);
+  }
+
   if (route === "POST /api/auth/register") {
     await handleRegister(req, res);
     return;
@@ -929,6 +1088,10 @@ async function handleApi(req, res, url) {
     await handleLogin(req, res);
     return;
   }
+
+  /* Everything below changes an existing signed-in session. */
+  requireCsrf(req);
+
   if (route === "POST /api/auth/logout") {
     handleLogout(req, res);
     return;
@@ -995,15 +1158,18 @@ const MIME_TYPES = {
   ".webp": "image/webp",
   ".gif": "image/gif",
   ".ico": "image/x-icon",
-  ".woff2": "font/woff2"
+  ".woff2": "font/woff2",
+  ".txt": "text/plain; charset=utf-8"
 };
 
 const BLOCKED_PATHS = [
   "/data",
   "/server.js",
+  "/test.js",
   "/package.json",
   "/package-lock.json",
-  "/.git"
+  "/.git",
+  "/.env"
 ];
 
 async function serveStatic(req, res, pathname) {
@@ -1052,13 +1218,20 @@ async function serveStatic(req, res, pathname) {
     if (!stat.isFile()) throw new Error("Not a file");
 
     const data = await fsp.readFile(filePath);
-    res.writeHead(200, {
-      "Content-Type": contentType,
-      "Content-Length": data.length,
-      "Cache-Control": "no-store",
-      "X-Content-Type-Options": "nosniff",
-      "Referrer-Policy": "same-origin"
-    });
+    res.writeHead(
+      200,
+      Object.assign(
+        {
+          "Content-Type": contentType,
+          "Content-Length": data.length,
+          "Cache-Control": "no-store"
+        },
+        SECURITY_HEADERS,
+        contentType.startsWith("text/html")
+          ? { "Content-Security-Policy": SECURITY_HEADERS["Content-Security-Policy"] + "; upgrade-insecure-requests" }
+          : {}
+      )
+    );
     res.end(req.method === "HEAD" ? undefined : data);
   } catch (error) {
     sendText(res, 404, "Not found.");
@@ -1071,9 +1244,25 @@ async function serveStatic(req, res, pathname) {
 function createHandler() {
   return async function handler(req, res) {
     try {
+      res.removeHeader("X-Powered-By");
+
+      if (isSecureRequest(req)) {
+        res.setHeader(
+          "Strict-Transport-Security",
+          "max-age=31536000; includeSubDomains"
+        );
+      } else if (REQUIRE_HTTPS) {
+        const host = String(req.headers.host || "localhost");
+        const location = "https://" + host + (req.url || "/");
+        res.setHeader("Location", location);
+        sendText(res, 301, "Redirecting to HTTPS...");
+        return;
+      }
+
       const url = new URL(
         req.url || "/",
-        "http://" + (req.headers.host || "localhost")
+        (isSecureRequest(req) ? "https://" : "http://") +
+          (req.headers.host || "localhost")
       );
 
       if (url.pathname.startsWith("/api/")) {
@@ -1088,7 +1277,10 @@ function createHandler() {
         return;
       }
       if (error instanceof HttpError) {
-        sendJson(res, error.status, { error: error.message });
+        const headers = error.retryAfter
+          ? { "Retry-After": String(error.retryAfter) }
+          : undefined;
+        sendJson(res, error.status, { error: error.message }, headers);
         return;
       }
       console.error(error);

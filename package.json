@@ -2,10 +2,13 @@
   "name": "tapug",
   "version": "1.0.0",
   "private": true,
-  "description": "TapUG demo wallet with a zero-dependency Node backend, live balances and camera QR payments.",
+  "description": "TapUG student demo/prototype wallet. Simulated balances only; stores only a demo phone number and email.",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "start:secure": "node server.js",
+    "check": "node --check server.js && node --check boot.js && node --check store.js && node --check qr.js && node --check app.js",
+    "test": "node test.js"
   },
   "engines": {
     "node": ">=18"

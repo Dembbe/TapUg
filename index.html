@@ -7,26 +7,20 @@
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
     <meta name="theme-color" content="#161E2F" />
-    <title>TapUG – Tap. Pay. Go.</title>
-    <script>
-      /* Runs before the body paints. If this browser already has a local
-         session or a server session hint cookie, show a small splash while
-         app.js restores the account instead of flashing the login screen. */
-      (function () {
-        try {
-          var localSession =
-            localStorage.getItem("tapug_session") ||
-            sessionStorage.getItem("tapug_session");
-          var serverHint =
-            document.cookie.indexOf("tapug_hint=1") !== -1;
-          if (localSession || serverHint) {
-            document.documentElement.setAttribute("data-booting", "1");
-          }
-        } catch (error) {
-          /* Storage unavailable — show the login screen. */
-        }
-      })();
-    </script>
+    <meta name="color-scheme" content="light" />
+    <meta
+      name="description"
+      content="TapUG is a clearly labelled student demo/prototype of a mobile wallet. No real money, payments, cards, bank details, PINs or identity documents are collected. Only a phone number and email are stored locally for this demo."
+    />
+    <meta name="referrer" content="same-origin" />
+    <meta property="og:title" content="TapUG — Demo Wallet Prototype" />
+    <meta
+      property="og:description"
+      content="A demo/prototype wallet UI. No real money moves and no sensitive payment information is collected."
+    />
+    <title>TapUG — Demo Wallet Prototype</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <script src="boot.js"></script>
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
@@ -214,15 +208,16 @@
             <span class="brand-mark"
               ><svg class="ic"><use href="#i-nfc" /></svg
             ></span>
-            <span>TapUG<small>Tap. Pay. Go.</small></span>
+            <span>TapUG<small>Demo prototype</small></span>
           </span>
         </div>
 
         <div class="auth-hero-copy">
-          <p class="eyebrow">Your wallet, everywhere</p>
+          <p class="eyebrow">Student demo · Prototype only</p>
           <h1>Tap. Pay.<br />Go.</h1>
           <p class="auth-lead">
-            One place for your wallet, payments and bills — built for Uganda.
+            A learning prototype of a mobile wallet. Every balance, merchant and
+            payment here is simulated — no real money moves.
           </p>
           <ul class="auth-points">
             <li>
@@ -230,8 +225,8 @@
                 ><svg class="ic"><use href="#i-nfc" /></svg
               ></span>
               <span
-                ><strong>Tap to pay</strong
-                ><small>Pay at any contactless reader.</small></span
+                ><strong>Simulated wallet</strong
+                ><small>Tap, send and bill screens use fake demo money.</small></span
               >
             </li>
             <li>
@@ -239,8 +234,11 @@
                 ><svg class="ic"><use href="#i-send" /></svg
               ></span>
               <span
-                ><strong>Send in seconds</strong
-                ><small>Move money to any TapUG account.</small></span
+                ><strong>Privacy-first demo</strong
+                ><small
+                  >Only a phone number and email are stored for the demo
+                  account.</small
+                ></span
               >
             </li>
             <li>
@@ -248,23 +246,36 @@
                 ><svg class="ic"><use href="#i-shield" /></svg
               ></span>
               <span
-                ><strong>Locked down</strong
-                ><small>PIN, alerts and two-step verification.</small></span
+                ><strong>No sensitive data</strong
+                ><small
+                  >No PINs, cards, bank accounts or identity documents.</small
+                ></span
               >
             </li>
           </ul>
         </div>
 
-        <p class="auth-hero-foot">Demo build · Sample data only</p>
+        <p class="auth-hero-foot">
+          Demo build · Fake balances · No real payments or personal data
+        </p>
       </section>
 
       <section class="auth-panel">
         <div class="auth-box">
+          <div class="demo-strip" role="note">
+            <strong>Demo prototype — not a real wallet.</strong>
+            <span>
+              No real money, payments, cards or bank details. This demo stores
+              only a phone number and email (plus a hashed demo password).
+              Never enter a real password or PIN.
+            </span>
+          </div>
+
           <div class="auth-mobile-brand">
             <span class="brand-mark"
               ><svg class="ic"><use href="#i-nfc" /></svg
             ></span>
-            <span>TapUG</span>
+            <span>TapUG <small>Demo prototype</small></span>
           </div>
 
           <div class="auth-tabs" role="tablist" aria-label="Account access">
@@ -293,8 +304,11 @@
           <!-- ---------------- LOGIN ---------------- -->
           <form class="auth-form" id="login-form" novalidate>
             <div class="auth-heading">
-              <h1>Welcome back</h1>
-              <p>Sign in with the phone number or email you registered.</p>
+              <h1>Demo sign in</h1>
+              <p>
+                Use the sample demo account or an account you created for this
+                prototype. This is not connected to MTN, Airtel or any bank.
+              </p>
             </div>
 
             <div class="field">
@@ -312,9 +326,9 @@
 
             <div class="field">
               <div class="label-row">
-                <label for="login-pw">Password</label>
+                <label for="login-pw">Demo password</label>
                 <button class="link-btn" type="button" data-forgot>
-                  Forgot?
+                  Demo help
                 </button>
               </div>
               <div class="pw-wrap">
@@ -336,6 +350,9 @@
                 </button>
               </div>
               <span class="field-error" data-error-for="login-pw"></span>
+              <span class="hint"
+                >Never use your real bank, MoMo or email password here.</span
+              >
             </div>
 
             <label class="check">
@@ -349,7 +366,7 @@
 
             <div class="auth-demo">
               <p>
-                <strong>Demo account</strong>
+                <strong>Sample demo account</strong>
                 <span>0757 333 110 · tapug1234</span>
               </p>
               <button class="btn btn-ghost" type="button" data-demo-login>
@@ -368,21 +385,11 @@
           <!-- ---------------- REGISTER ---------------- -->
           <form class="auth-form" id="register-form" novalidate hidden>
             <div class="auth-heading">
-              <h1>Create your account</h1>
-              <p>It takes less than a minute. No paperwork.</p>
-            </div>
-
-            <div class="field">
-              <label for="reg-name">Full name</label>
-              <input
-                class="input"
-                id="reg-name"
-                name="name"
-                type="text"
-                autocomplete="name"
-                placeholder="e.g. Nakato Namusoke"
-              />
-              <span class="field-error" data-error-for="reg-name"></span>
+              <h1>Create a demo account</h1>
+              <p>
+                This local prototype asks for a phone number and email only. It
+                does not ask for a name, ID, card, bank or payment details.
+              </p>
             </div>
 
             <div class="field">
@@ -413,7 +420,7 @@
             </div>
 
             <div class="field">
-              <label for="reg-pw">Password</label>
+              <label for="reg-pw">Demo password</label>
               <div class="pw-wrap">
                 <input
                   class="input"
@@ -433,10 +440,14 @@
                 </button>
               </div>
               <span class="field-error" data-error-for="reg-pw"></span>
+              <span class="hint"
+                >Use a throwaway demo password. It is stored only as a hash and
+                must never be a password you use elsewhere.</span
+              >
             </div>
 
             <div class="field">
-              <label for="reg-pw2">Confirm password</label>
+              <label for="reg-pw2">Confirm demo password</label>
               <input
                 class="input"
                 id="reg-pw2"
@@ -451,8 +462,9 @@
             <label class="check">
               <input type="checkbox" id="reg-terms" />
               <span
-                >I agree to the demo terms and understand this account stays on
-                this device.</span
+                >I understand this is a demo prototype, no real money moves,
+                and only my phone number and email are stored for the local
+                demo account.</span
               >
             </label>
             <span class="field-error" data-error-for="reg-terms"></span>
@@ -471,8 +483,10 @@
 
           <p class="auth-legal">
             <span class="mode-pill" data-mode-pill>Checking demo mode…</span
-            ><br />Demo only — balances and payments are simulated. Never use
-            real PINs or payment details here.
+            ><br />Demo prototype only — balances, merchants and payments are
+            simulated. We never ask for a PIN, card, bank account, ID or real
+            payment details. Only your phone number and email are stored for
+            this local demo.
           </p>
         </div>
       </section>
@@ -550,13 +564,25 @@
           >
         </nav>
         <div class="sb-foot">
-          <strong>Demo mode</strong>
-          <p>Sample data only. No real money moves in this version.</p>
+          <strong>Demo prototype</strong>
+          <p>
+            Fake balances only. No real payments and no PIN, card or bank
+            details. Phone number and email are the only personal fields.
+          </p>
           <span class="mode-pill" data-mode-pill>Connecting…</span>
         </div>
       </aside>
 
       <div class="content">
+        <div class="demo-strip app-demo-strip" role="note">
+          <strong>DEMO PROTOTYPE — no real money.</strong>
+          <span>
+            All balances and payments are simulated. Only a phone number and
+            email are stored for this demo. Do not enter PINs, card numbers,
+            bank details or identity documents.
+          </span>
+        </div>
+
         <!-- =================== TOP BAR =================== -->
         <header class="topbar">
           <a class="brand" href="#dashboard">
@@ -567,7 +593,7 @@
           </a>
           <div class="greeting">
             <h2>Hello, <span data-user-first>there</span></h2>
-            <p>Tap. Pay. Go.</p>
+            <p>Demo prototype · No real money</p>
           </div>
 
           <div class="top-actions">
@@ -593,7 +619,7 @@
             <label for="d-profile" class="dd-bg" aria-hidden="true"></label>
             <div class="dropdown" role="menu">
               <div class="dd-head">
-                <strong data-user-name>Paul</strong
+                <strong data-user-name>Demo user</strong
                 ><span data-user-phone>0757 333 110</span>
               </div>
               <a class="dd-item" href="#profile" role="menuitem"
@@ -746,7 +772,7 @@
                       ><svg class="ic"><use href="#i-in" /></svg
                     ></span>
                     <span class="tx-body"
-                      ><strong>Received from John</strong
+                      ><strong>Received from Demo contact</strong
                       ><span>Yesterday, 6:30 PM</span></span
                     >
                     <span class="tx-amt"
@@ -836,26 +862,31 @@
 
               <div>
                 <section class="card">
-                  <h2>Linked payment methods</h2>
+                  <h2>Demo payment labels</h2>
+                  <p style="margin: 4px 0 14px">
+                    These are labels used by the prototype. No mobile-money
+                    account, card or bank account is linked, and no account
+                    numbers are collected.
+                  </p>
                   <div class="list-row">
                     <div class="row-ic">
                       <span class="tile">MTN</span>
                       <div>
-                        <strong>MTN MoMo</strong>
-                        <p>+256 77• ••• 123</p>
+                        <strong>MTN MoMo (sample label)</strong>
+                        <p>Simulation only</p>
                       </div>
                     </div>
-                    <span class="status status-ok">Linked</span>
+                    <span class="status">Demo</span>
                   </div>
                   <div class="list-row">
                     <div class="row-ic">
                       <span class="tile tile-crimson">Air</span>
                       <div>
-                        <strong>Airtel Money</strong>
-                        <p>+256 70• ••• 456</p>
+                        <strong>Airtel Money (sample label)</strong>
+                        <p>Simulation only</p>
                       </div>
                     </div>
-                    <span class="status status-ok">Linked</span>
+                    <span class="status">Demo</span>
                   </div>
                   <div class="list-row">
                     <div class="row-ic">
@@ -863,15 +894,11 @@
                         ><svg class="ic"><use href="#i-card" /></svg
                       ></span>
                       <div>
-                        <strong>Bank card</strong>
-                        <p>Coming soon</p>
+                        <strong>Cards and banks</strong>
+                        <p>Not supported in this demo</p>
                       </div>
                     </div>
-                    <span
-                      class="btn btn-ghost is-disabled"
-                      style="min-height: 40px; padding: 0 16px; font-size: 14px"
-                      >Link</span
-                    >
+                    <span class="status">Not collected</span>
                   </div>
                 </section>
 
@@ -898,7 +925,7 @@
                         ><svg class="ic"><use href="#i-in" /></svg
                       ></span>
                       <div>
-                        <strong>Received from John</strong>
+                        <strong>Received from Demo contact</strong>
                         <p>Yesterday, 6:30 PM</p>
                       </div>
                     </div>
@@ -1084,7 +1111,7 @@
                   ><svg class="ic"><use href="#i-in" /></svg
                 ></span>
                 <span class="tx-body"
-                  ><strong>Received from John</strong
+                  ><strong>Received from Demo contact</strong
                   ><span>Yesterday, 6:30 PM</span></span
                 >
                 <span class="tx-amt"
@@ -1139,7 +1166,7 @@
                   ><svg class="ic"><use href="#i-send" /></svg
                 ></span>
                 <span class="tx-body"
-                  ><strong>Sent to Nakato</strong
+                  ><strong>Sent to Demo recipient</strong
                   ><span>20 Nov, 5:48 PM</span></span
                 >
                 <span class="tx-amt"
@@ -1178,21 +1205,21 @@
                 <div class="profile-hero">
                   <span class="avatar avatar-lg" data-user-initial>P</span>
                   <div>
-                    <h2 data-user-name>Paul</h2>
-                    <p>TapUG member</p>
-                    <span class="status status-ok" style="margin-top: 6px"
-                      >Verified</span
+                    <h2 data-user-name>Demo user</h2>
+                    <p>Demo prototype account</p>
+                    <span class="status" style="margin-top: 6px"
+                      >Not a real account</span
                     >
                   </div>
                 </div>
               </section>
               <section class="card">
                 <h2>Account details</h2>
+                <p style="margin: 4px 0 14px">
+                  Only the phone number and email below are stored for this
+                  local demo. No real name, ID, card or bank data is collected.
+                </p>
                 <dl class="dl">
-                  <div>
-                    <dt>Full name</dt>
-                    <dd data-user-name>Paul</dd>
-                  </div>
                   <div>
                     <dt>Phone number</dt>
                     <dd data-user-phone>0757 333 110</dd>
@@ -1222,15 +1249,19 @@
                 style="gap: 0 20px"
               >
                 <div class="field">
-                  <label for="pf-name">Full name</label
+                  <label for="pf-phone">Phone number</label
                   ><input
                     class="input"
-                    id="pf-name"
-                    name="name"
-                    placeholder="Your name"
+                    id="pf-phone"
+                    name="phone"
+                    type="tel"
+                    inputmode="tel"
+                    autocomplete="tel"
+                    placeholder="0771 234 567"
                     required
-                    minlength="2"
-                  /><span class="err">Enter at least 2 characters.</span>
+                  /><span class="err"
+                    >Use a demo number like 0771 234 567.</span
+                  >
                 </div>
                 <div class="field">
                   <label for="pf-email">Email</label
@@ -1357,59 +1388,55 @@
 
               <div>
                 <section class="card">
-                  <h2>Security</h2>
+                  <h2>Demo safety notice</h2>
+                  <p style="margin: 4px 0 14px">
+                    This prototype never asks for a PIN, card number, bank
+                    account, ID document or biometric data. Those features are
+                    not implemented and should not be entered.
+                  </p>
                   <div class="list-row">
                     <div class="grow">
-                      <strong>Ask for PIN on every payment</strong>
-                      <p>Recommended</p>
+                      <strong>Real payment credentials</strong>
+                      <p>Not requested and not stored</p>
                     </div>
-                    <label class="switch"
-                      ><input
-                        type="checkbox"
-                        checked
-                        aria-label="Ask for PIN on every payment" /><span></span
-                    ></label>
+                    <span class="status">Not collected</span>
                   </div>
                   <div class="list-row">
                     <div class="grow">
-                      <strong>Fingerprint or face unlock</strong>
-                      <p>Use your phone to confirm</p>
+                      <strong>Phone number and email</strong>
+                      <p>Stored only for this local demo account</p>
                     </div>
-                    <label class="switch"
-                      ><input
-                        type="checkbox"
-                        aria-label="Biometric unlock" /><span></span
-                    ></label>
+                    <span class="status">Private demo data</span>
                   </div>
                   <div class="list-row">
                     <div class="grow">
-                      <strong>Two-step verification</strong>
-                      <p>Extra code at login</p>
+                      <strong>Demo password</strong>
+                      <p>Stored as a one-way hash, never in plain text</p>
                     </div>
-                    <label class="switch"
-                      ><input
-                        type="checkbox"
-                        aria-label="Two-step verification" /><span></span
-                    ></label>
+                    <span class="status">Hashed</span>
                   </div>
                 </section>
 
                 <section class="card">
-                  <h2 style="margin-bottom: 14px">Change password</h2>
+                  <h2 style="margin-bottom: 14px">Change demo password</h2>
+                  <p style="margin-bottom: 12px">
+                    Use a throwaway password. Never use a real bank, email or
+                    MoMo password in this prototype.
+                  </p>
                   <form id="password-form" action="#confirm" method="get">
                     <div class="field">
-                      <label for="pw-old">Current password</label
+                      <label for="pw-old">Current demo password</label
                       ><input
                         class="input"
                         id="pw-old"
                         type="password"
                         autocomplete="current-password"
-                        placeholder="Current password"
+                        placeholder="Current demo password"
                         required
                       /><span class="err">Enter your current password.</span>
                     </div>
                     <div class="field">
-                      <label for="pw-new">New password</label
+                      <label for="pw-new">New demo password</label
                       ><input
                         class="input"
                         id="pw-new"
@@ -1446,110 +1473,94 @@
            ============================================================ -->
           <section class="page" id="help">
             <div class="page-head">
-              <h1>Help &amp; support</h1>
-              <p>Answers first, people second.</p>
+              <h1>Demo information</h1>
+              <p>What this prototype does and does not do.</p>
             </div>
             <div class="grid-2">
               <section class="card">
-                <h2>Frequently asked questions</h2>
+                <h2>About this prototype</h2>
+                <div class="demo-strip" role="note">
+                  <strong>This is not a real wallet or payment service.</strong>
+                  <span>
+                    It is a student demo project. It is not affiliated with MTN,
+                    Airtel, any bank, or any real wallet provider.
+                  </span>
+                </div>
                 <details class="faq" open>
-                  <summary>How does tap to pay work?</summary>
+                  <summary>Does any real money move?</summary>
                   <p>
-                    Choose Tap to pay, check the amount and merchant, then
-                    confirm. In this demo version the payment is simulated.
+                    No. Every balance, top-up, payment, bill and airtime
+                    transaction is simulated with fake demo amounts.
                   </p>
                 </details>
                 <details class="faq">
-                  <summary>How do I add money to my wallet?</summary>
+                  <summary>What information is collected?</summary>
                   <p>
-                    Select Add money on the dashboard or wallet page and pick
-                    MTN MoMo or Airtel Money.
+                    Only a phone number and email for the local demo account,
+                    plus a demo password stored as a one-way hash. No name, ID,
+                    PIN, card number, bank account or payment credential is
+                    requested or stored.
                   </p>
                 </details>
                 <details class="faq">
-                  <summary>Why was my payment declined?</summary>
+                  <summary>Where is the demo data kept?</summary>
                   <p>
-                    Common reasons are low balance, a wrong PIN or a network
-                    timeout. Open the transaction to see the reason.
+                    On this computer in <code>data/db.json</code>, or in this
+                    browser's local storage when the backend is not running.
+                    Nothing is sent to a real payment provider.
                   </p>
                 </details>
                 <details class="faq">
-                  <summary>Is my information safe?</summary>
+                  <summary>Why do I see payment brands?</summary>
                   <p>
-                    TapUG never asks for your PIN by phone or message. Keep
-                    two-step verification switched on.
+                    MTN MoMo and Airtel Money appear only as fictional labels to
+                    demonstrate the interface. No account is linked and no real
+                    transaction can be made.
                   </p>
                 </details>
               </section>
 
-              <div>
-                <section class="card">
-                  <h2>Contact support</h2>
-                  <div class="list-row">
-                    <div class="row-ic">
-                      <span class="tile"
-                        ><svg class="ic"><use href="#i-call" /></svg
-                      ></span>
-                      <div>
-                        <strong>Call us</strong>
-                        <p>0800 100 200 (toll-free)</p>
-                      </div>
-                    </div>
+              <section class="card">
+                <h2>Safety rules for this demo</h2>
+                <p style="margin: 4px 0 14px">
+                  Please help keep this prototype clearly non-phishing by
+                  following these rules:
+                </p>
+                <div class="list-row">
+                  <div class="grow">
+                    <strong>Never enter a real password</strong>
+                    <p>Use a throwaway demo password only.</p>
                   </div>
-                  <div class="list-row">
-                    <div class="row-ic">
-                      <span class="tile"
-                        ><svg class="ic"><use href="#i-mail" /></svg
-                      ></span>
-                      <div>
-                        <strong>Email</strong>
-                        <p>support@tapug.example</p>
-                      </div>
-                    </div>
+                  <span class="status">Important</span>
+                </div>
+                <div class="list-row">
+                  <div class="grow">
+                    <strong>Never enter a PIN, card or bank detail</strong>
+                    <p>These fields do not exist in this prototype.</p>
                   </div>
-                  <div class="list-row">
-                    <div class="row-ic">
-                      <span class="tile"
-                        ><svg class="ic"><use href="#i-chat" /></svg
-                      ></span>
-                      <div>
-                        <strong>Live chat</strong>
-                        <p>Daily, 8 AM to 8 PM</p>
-                      </div>
-                    </div>
+                  <span class="status">Not collected</span>
+                </div>
+                <div class="list-row">
+                  <div class="grow">
+                    <strong>Use fictional names and codes</strong>
+                    <p>
+                      Recipients, merchants, bills and airtime numbers are demo
+                      presets only.
+                    </p>
                   </div>
-                </section>
-
-                <section class="card">
-                  <h2 style="margin-bottom: 14px">Send a support request</h2>
-                  <form action="#ok" method="get">
-                    <div class="field">
-                      <label for="sp-topic">Topic</label>
-                      <select class="input" id="sp-topic" name="topic">
-                        <option>A payment problem</option>
-                        <option>Add money</option>
-                        <option>My account</option>
-                        <option>Something else</option>
-                      </select>
-                    </div>
-                    <div class="field">
-                      <label for="sp-msg">How can we help?</label
-                      ><textarea
-                        class="input"
-                        id="sp-msg"
-                        name="message"
-                        placeholder="Tell us what happened"
-                        minlength="10"
-                        required
-                      ></textarea
-                      ><span class="err">Write at least 10 characters.</span>
-                    </div>
-                    <button class="btn btn-primary btn-block" type="submit">
-                      Send request
-                    </button>
-                  </form>
-                </section>
-              </div>
+                  <span class="status">Demo only</span>
+                </div>
+                <div class="list-row">
+                  <div class="grow">
+                    <strong>No support team or money recovery</strong>
+                    <p>
+                      This project cannot receive or return money, and there is
+                      no real customer support line.
+                    </p>
+                  </div>
+                  <span class="status">Prototype</span>
+                </div>
+              </section>
             </div>
           </section>
         </main>
@@ -1596,7 +1607,7 @@
           ></span>
           <div>
             <strong>Money received</strong>
-            <p>John sent you UGX 50,000.</p>
+            <p>Demo contact sent you UGX 50,000 (simulated).</p>
           </div>
         </div>
         <div class="notif unread">
@@ -1640,22 +1651,24 @@
           ></label>
         </div>
         <form id="add-form" action="#confirm" method="get">
+          <div class="demo-strip" role="note">
+            <strong>Simulated top-up.</strong>
+            <span>
+              No MoMo prompt, PIN, card number or bank detail is requested. The
+              balance increase is fake demo money.
+            </span>
+          </div>
           <div class="field">
-            <span class="label">Funding method</span>
+            <span class="label">Demo funding label</span>
             <div class="pills">
               <label class="pill"
                 ><input type="radio" name="fund" value="mtn" checked /><span
-                  >MTN MoMo</span
+                  >MTN label</span
                 ></label
               >
               <label class="pill"
                 ><input type="radio" name="fund" value="airtel" /><span
-                  >Airtel Money</span
-                ></label
-              >
-              <label class="pill"
-                ><input type="radio" name="fund" value="card" disabled /><span
-                  >Bank card (soon)</span
+                  >Airtel label</span
                 ></label
               >
             </div>
@@ -1759,8 +1772,8 @@
             </button>
           </div>
           <p class="note">
-            Demo only — the wallet balance is really deducted in this demo, but
-            no NFC reader is involved.
+            Demo only — the fake demo balance is reduced, but no NFC reader,
+            bank or real payment provider is involved.
           </p>
         </div>
 
@@ -1827,34 +1840,21 @@
           ></label>
         </div>
         <form id="send-form" action="#confirm" method="get">
-          <div class="field">
-            <label for="s-phone">Recipient phone number</label>
-            <input
-              class="input"
-              id="s-phone"
-              name="phone"
-              type="tel"
-              inputmode="tel"
-              placeholder="0771234567"
-              pattern="(\+256|0)7[0-9]{8}"
-              required
-            />
-            <span class="err"
-              >Use a number like 0771234567 or +256771234567.</span
-            >
+          <div class="demo-strip" role="note">
+            <strong>Simulated transfer only.</strong>
+            <span>
+              Choose a fictional demo recipient. No real person, phone number or
+              contact will be messaged or paid.
+            </span>
           </div>
           <div class="field">
-            <label for="s-name">Recipient name</label>
-            <input
-              class="input"
-              id="s-name"
-              name="recipient"
-              type="text"
-              placeholder="Full name"
-              minlength="2"
-              required
-            />
-            <span class="err">Enter the recipient's name.</span>
+            <label for="s-recipient">Demo recipient</label>
+            <select class="input" id="s-recipient" name="recipient" required>
+              <option value="amina">Amina Nakato (demo)</option>
+              <option value="canteen">Campus Canteen (demo)</option>
+              <option value="rider">SafeBoda rider (demo)</option>
+            </select>
+            <span class="hint">Fictional preset contacts only.</span>
           </div>
           <div class="field">
             <label for="s-amt">Amount</label>
@@ -1872,10 +1872,10 @@
                 required
               />
             </div>
-            <span class="hint">Minimum UGX 500.</span>
+            <span class="hint">Minimum UGX 500. This is fake demo money.</span>
           </div>
           <div class="field">
-            <span class="label">Pay from</span>
+            <span class="label">Demo source label</span>
             <div class="pills">
               <label class="pill"
                 ><input type="radio" name="from" value="wallet" checked /><span
@@ -1884,26 +1884,15 @@
               >
               <label class="pill"
                 ><input type="radio" name="from" value="mtn" /><span
-                  >MTN MoMo</span
+                  >MTN label</span
                 ></label
               >
               <label class="pill"
                 ><input type="radio" name="from" value="airtel" /><span
-                  >Airtel Money</span
+                  >Airtel label</span
                 ></label
               >
             </div>
-          </div>
-          <div class="field">
-            <label for="s-note">Description (optional)</label>
-            <input
-              class="input"
-              id="s-note"
-              name="note"
-              type="text"
-              maxlength="60"
-              placeholder="What is this for?"
-            />
           </div>
           <button class="btn btn-primary btn-block" type="submit">
             Continue
@@ -2006,22 +1995,30 @@
         <!-- Fallback: manual entry -->
         <div class="qp qp-manual">
           <div class="note" style="margin: 0 0 16px">
-            The camera isn't available, so enter the merchant code shown under
-            the QR.
+            The camera isn't available, so choose one of the fictional demo
+            merchant codes. No real merchant or account is contacted.
           </div>
           <form id="qr-manual-form" action="#confirm" method="get">
             <div class="field">
-              <label for="q-code">Merchant code</label>
-              <input
-                class="input"
-                id="q-code"
-                name="code"
-                type="text"
-                placeholder="e.g. TUG-48213"
-                pattern="[A-Za-z0-9\-]{5,16}"
-                required
-              />
-              <span class="err">Use 5 to 16 letters, numbers or dashes.</span>
+              <label for="q-code">Demo merchant code</label>
+              <select class="input" id="q-code" name="code" required>
+                <option value="TUG-QSM-7731">
+                  TUG-QSM-7731 · Quality Supermarket (demo)
+                </option>
+                <option value="TUG-48213">
+                  TUG-48213 · Campus Canteen (demo)
+                </option>
+                <option value="TUG-CAFE-01">
+                  TUG-CAFE-01 · Cafe Javas (demo)
+                </option>
+                <option value="TUG-TAXI-01">
+                  TUG-TAXI-01 · SafeBoda Ride (demo)
+                </option>
+                <option value="TUG-KIKUUBO">
+                  TUG-KIKUUBO · Kikuubo Market (demo)
+                </option>
+              </select>
+              <span class="hint">Fictional demo merchants only.</span>
             </div>
             <div class="field">
               <label for="q-amt">Amount</label>
@@ -2098,19 +2095,23 @@
               >
             </div>
           </div>
+          <div class="demo-strip" role="note">
+            <strong>Simulated bill payment.</strong>
+            <span>
+              No meter number, bill account or real provider is collected. The
+              reference below is fictional.
+            </span>
+          </div>
           <div class="field">
-            <label for="b-acc">Meter or account number</label>
-            <input
-              class="input"
-              id="b-acc"
-              name="account"
-              type="text"
-              inputmode="numeric"
-              placeholder="e.g. 04512398761"
-              pattern="[A-Za-z0-9\-]{5,20}"
-              required
-            />
-            <span class="err">Use 5 to 20 letters or numbers.</span>
+            <label for="b-acc">Demo bill reference</label>
+            <select class="input" id="b-acc" name="account" required>
+              <option value="DEMO-ELEC-001">DEMO-ELEC-001 · Electricity</option>
+              <option value="DEMO-WATER-002">DEMO-WATER-002 · Water</option>
+              <option value="DEMO-NET-003">DEMO-NET-003 · Internet</option>
+              <option value="DEMO-TV-004">DEMO-TV-004 · Television</option>
+              <option value="DEMO-OTHER-005">DEMO-OTHER-005 · Other</option>
+            </select>
+            <span class="hint">Fictional demo reference only.</span>
           </div>
           <div class="field">
             <label for="b-amt">Amount</label>
@@ -2128,10 +2129,10 @@
                 required
               />
             </div>
-            <span class="hint">Minimum UGX 1,000.</span>
+            <span class="hint">Minimum UGX 1,000. Fake demo money only.</span>
           </div>
           <div class="field">
-            <span class="label">Pay with</span>
+            <span class="label">Demo source label</span>
             <div class="pills">
               <label class="pill"
                 ><input type="radio" name="pay" value="wallet" checked /><span
@@ -2140,12 +2141,12 @@
               >
               <label class="pill"
                 ><input type="radio" name="pay" value="mtn" /><span
-                  >MTN MoMo</span
+                  >MTN label</span
                 ></label
               >
               <label class="pill"
                 ><input type="radio" name="pay" value="airtel" /><span
-                  >Airtel Money</span
+                  >Airtel label</span
                 ></label
               >
             </div>
@@ -2169,41 +2170,21 @@
           ></label>
         </div>
         <form id="airtime-form" action="#confirm" method="get">
-          <div class="field">
-            <span class="label">Mobile network</span>
-            <div class="pills">
-              <label class="pill"
-                ><input type="radio" name="net" value="mtn" checked /><span
-                  >MTN</span
-                ></label
-              >
-              <label class="pill"
-                ><input type="radio" name="net" value="airtel" /><span
-                  >Airtel</span
-                ></label
-              >
-              <label class="pill"
-                ><input type="radio" name="net" value="other" /><span
-                  >Other</span
-                ></label
-              >
-            </div>
+          <div class="demo-strip" role="note">
+            <strong>Simulated airtime.</strong>
+            <span>
+              No real phone number is collected or topped up. Choose a fictional
+              demo number below.
+            </span>
           </div>
           <div class="field">
-            <label for="a-phone">Phone number</label>
-            <input
-              class="input"
-              id="a-phone"
-              name="phone"
-              type="tel"
-              inputmode="tel"
-              placeholder="0771234567"
-              pattern="(\+256|0)7[0-9]{8}"
-              required
-            />
-            <span class="err"
-              >Use a number like 0771234567 or +256771234567.</span
-            >
+            <label for="a-phone">Demo phone number</label>
+            <select class="input" id="a-phone" name="phone" required>
+              <option value="mtn">0771 000 001 · MTN sample</option>
+              <option value="airtel">0701 000 002 · Airtel sample</option>
+              <option value="other">0741 000 003 · Other sample</option>
+            </select>
+            <span class="hint">Fictional demo numbers only.</span>
           </div>
           <div class="field">
             <label for="a-amt">Amount</label>
@@ -2222,7 +2203,7 @@
                 required
               />
             </div>
-            <span class="hint">From UGX 500 to UGX 500,000.</span>
+            <span class="hint">Fake demo money from UGX 500 to UGX 500,000.</span>
           </div>
           <button class="btn btn-primary btn-block" type="submit">
             Confirm purchase
@@ -2327,7 +2308,7 @@
         <dl class="dl">
           <div>
             <dt>Sender</dt>
-            <dd>John</dd>
+            <dd>Demo contact</dd>
           </div>
           <div>
             <dt>Transaction ID</dt>
@@ -2449,7 +2430,7 @@
         <dl class="dl">
           <div>
             <dt>Recipient</dt>
-            <dd>Nakato</dd>
+            <dd>Demo recipient</dd>
           </div>
           <div>
             <dt>Transaction ID</dt>
@@ -2583,7 +2564,7 @@
           <a href="#dashboard" class="btn btn-primary">Back to dashboard</a>
         </div>
         <div class="note">
-          Simulated result. A backend completes real transactions.
+          Simulated result. The demo backend only changes fake balances.
         </div>
       </div>
     </div>

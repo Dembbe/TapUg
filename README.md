@@ -1,0 +1,123 @@
+# TapUG — Demo Wallet Prototype
+
+TapUG is a **student demo/prototype** of a mobile wallet interface. It is **not** a bank, mobile-money service, payment processor or real wallet.
+
+- **No real money moves.** All balances, top-ups, merchants, bills and payments are simulated.
+- **No sensitive information is collected.** The app does not ask for a PIN, card number, bank account, ID document, biometric data or real payment credentials.
+- **Only two personal fields are stored:** a phone number and email for the demo account. A demo password is stored as a one-way hash.
+- **Not affiliated with MTN, Airtel, any bank, or any real wallet provider.** Brand names appear only as fictional interface labels.
+- Demo data stays local in `data/db.json` (or browser local storage when the backend is not running).
+
+## Demo data policy
+
+| Data | Stored? | Notes |
+| --- | --- | --- |
+| Phone number | Yes | Used to sign in to the local demo. |
+| Email | Yes | Used to sign in to the local demo. |
+| Demo password | Hash only | Never stored or displayed in plain text. Use a throwaway password. |
+| Real name / ID | No | Not requested. The app uses “Demo user” internally. |
+| PIN / card / bank details | No | Those fields do not exist in this prototype. |
+| Recipient phone / bill account | No | Only fictional preset demo values are accepted. |
+| Payment credentials | No | No real payment provider is connected. |
+
+## What is included
+
+- Registration and login for multiple local demo users.
+- Simulated wallet balance updates: top-ups add demo money, payments deduct demo money.
+- QR camera scanning on supported devices using `getUserMedia` + `BarcodeDetector`, with a `jsQR` fallback.
+- Manual selection of fictional demo merchant codes when camera access is unavailable.
+- Clear “Demo prototype — no real money” notices on the auth screen and inside the app.
+- Security hardening:
+  - HTTPS support (required for camera access on phones).
+  - CSP, HSTS (on HTTPS), `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, COOP/CORP and `Permissions-Policy`.
+  - HttpOnly session cookies + CSRF cookie/header checks for state-changing requests.
+  - Same-origin checks for state-changing API requests.
+  - Basic rate limiting for auth and demo-money endpoints.
+  - Private files blocked from static serving (`data/`, `server.js`, `test.js`, etc.).
+  - `robots.txt` and `.well-known/security.txt`.
+- `robots.txt` asks search engines not to crawl the API, data and server files.
+
+## Run locally
+
+```bash
+node server.js
+```
+
+Open: `http://localhost:3000`
+
+Sample demo account:
+- Phone: `0757 333 110`
+- Password: `tapug1234`
+
+## Run on your phone
+
+Phone browsers require **HTTPS** (or `localhost`) for camera access. Chrome may also warn about a site when it is served over plain HTTP, uses an untrusted/self-signed certificate, or is on a domain with poor reputation.
+
+### Option A: trusted HTTPS on your LAN
+
+1. Install [mkcert](https://github.com/FiloSottile/mkcert).
+2. Generate a certificate that includes your computer's LAN IP:
+
+   **Windows PowerShell**
+   ```powershell
+   .\scripts\make-cert.ps1
+   ```
+
+   **macOS / Linux**
+   ```bash
+   bash ./scripts/make-cert.sh
+   ```
+
+3. Trust the mkcert root CA on your phone (on Android, install it as a CA certificate).
+4. Start TapUG with HTTPS:
+
+   **Windows PowerShell**
+   ```powershell
+   $env:TAPUG_TLS_CERT=".cert/dev.crt"
+   $env:TAPUG_TLS_KEY=".cert/dev.key"
+   $env:TAPUG_REQUIRE_HTTPS="1"
+   node server.js
+   ```
+
+   **macOS / Linux**
+   ```bash
+   TAPUG_TLS_CERT=.cert/dev.crt TAPUG_TLS_KEY=.cert/dev.key TAPUG_REQUIRE_HTTPS=1 node server.js
+   ```
+
+5. Open `https://YOUR-COMPUTER-IP:3000` on your phone.
+
+### Option B: deploy with a real trusted certificate
+
+For a public URL, use a proper HTTPS certificate (Let's Encrypt, Cloudflare, or a reverse proxy). Set:
+
+- `TAPUG_TLS_CERT` / `TAPUG_TLS_KEY` if Node terminates TLS directly, or
+- run behind a reverse proxy that sets `X-Forwarded-Proto: https`.
+- `NODE_ENV=production` and `TAPUG_REQUIRE_HTTPS=1` for production-like cookie/redirect behavior.
+
+## About Google Safe Browsing warnings
+
+The project now makes its demo nature explicit in the page title, metadata, auth screen, app banner, help page and README. It also avoids collecting sensitive data and removes free-text recipient names/phone numbers and real bill-account fields.
+
+However, **no code change can guarantee** that Google Safe Browsing or Chrome will never show a warning. Some checks depend on external factors:
+
+- Domain reputation and hosting reputation.
+- Whether the TLS certificate is publicly trusted.
+- Whether the site is new, unknown or previously abused.
+- Manual/content review heuristics.
+
+To reduce risk:
+- Use a publicly trusted HTTPS certificate.
+- Keep the visible “Demo prototype — no real money” notices.
+- Keep collecting only the demo phone number and email.
+- Never ask for PINs, cards, bank accounts or ID documents.
+- Host on a reputable domain you control.
+- If flagged, check [Google Safe Browsing Status](https://transparencyreport.google.com/safe-browsing/search) and request a review in Search Console.
+
+## Tests
+
+```bash
+node --check server.js
+node test.js
+```
+
+The smoke tests cover security headers, CSRF/origin checks, balance changes, demo-only recipients/merchant codes, registration and private-file blocking.

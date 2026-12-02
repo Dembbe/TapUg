@@ -553,6 +553,24 @@ button.link-btn { border: 0; background: none; padding: 0; cursor: pointer; font
 .auth-switch { margin-top: 22px; text-align: center; font-size: 14px; color: var(--muted); }
 .auth-legal { margin-top: 22px; text-align: center; font-size: 12px; line-height: 1.5; color: var(--muted); }
 
+/* Persistent demo / anti-phishing notice */
+.demo-strip {
+  display: grid; gap: 3px;
+  padding: 10px 13px;
+  border: 1px solid rgba(196, 120, 18, .28);
+  border-radius: 14px;
+  background: #FFF6D9;
+  color: #664400;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.demo-strip strong { font-size: 12px; letter-spacing: .01em; color: #4E3400; }
+.demo-strip span { color: #72551A; }
+.auth-box > .demo-strip { margin-bottom: 18px; }
+.app-demo-strip { margin: 14px 20px 0; }
+.app-demo-strip + .topbar { padding-top: 8px; }
+@media (min-width: 960px) { .app-demo-strip { margin: 18px 30px 0; } }
+
 .auth-noscript { position: fixed; inset: 0; z-index: 300; display: grid; place-items: center; padding: 30px; background: var(--navy); color: #fff; text-align: center; font-size: 16px; }
 
 /* Desktop: split hero + card */
