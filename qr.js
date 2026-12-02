@@ -119,6 +119,10 @@
       }
     }
 
+    if (!code && /^[A-Za-z0-9-]{4,32}$/.test(String(merchant || "").trim())) {
+      code = String(merchant).trim().toUpperCase();
+      merchant = "";
+    }
     code = String(code || "").trim().toUpperCase();
     merchant = String(merchant || "").trim().slice(0, 80);
 

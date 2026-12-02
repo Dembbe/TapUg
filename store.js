@@ -487,7 +487,9 @@
         method: "POST",
         body: {
           code: payload.code,
-          amount: payload.amount
+          amount: payload.amount,
+          merchant: payload.merchant || "",
+          method: payload.method || "wallet"
         }
       });
     }
@@ -1001,6 +1003,7 @@
       var user = this.requireUser();
       var code = String(payload.code || "").trim().toUpperCase();
       var amount = Math.round(Number(payload.amount));
+      var method = String(payload.method || "wallet").toLowerCase();
 
       if (!/^[A-Z0-9-]{4,32}$/.test(code) || !MERCHANTS[code]) {
         throw new StoreError(
@@ -1022,15 +1025,16 @@
       }
 
       var merchantName = MERCHANTS[code];
+      var methodLabel = method === "mtn" ? "MTN MoMo" : method === "airtel" ? "Airtel Money" : "Wallet";
 
       var result = this.addTransaction(user, {
         dir: "out",
         title: merchantName,
         amount: amount,
-        method: "Wallet",
+        method: methodLabel,
         category: "merchant",
         reference: code,
-        note: "QR payment"
+        note: "QR payment via " + methodLabel
       });
 
       return {

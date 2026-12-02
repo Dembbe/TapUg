@@ -720,7 +720,20 @@
         });
         loginForm.reset();
         enterApp(next, "back");
-        location.hash = "#dashboard";
+
+        var pending = sessionStorage.getItem("tapug_pending_pay");
+        if (pending) {
+          try {
+            var intent = JSON.parse(pending);
+            sessionStorage.removeItem("tapug_pending_pay");
+            openPayPage(intent);
+          } catch (error) {
+            /* Ignore malformed pending payment. */
+            location.hash = "#dashboard";
+          }
+        } else {
+          location.hash = "#dashboard";
+        }
       } catch (error) {
         if (error && error.status === 401) {
           showAlert(error.message);
@@ -1117,14 +1130,8 @@
   var qrScanRadio = document.getElementById("qs-scan");
   var qrManualRadio = document.getElementById("qs-manual");
   var qrPermRadio = document.getElementById("qs-perm");
-  var qrConfirmRadio = document.getElementById("qs-confirm");
-  var qrConfirmPanel = $("#qr-confirm-panel");
-  var qrConfirmMerchant = $("#qr-confirm-merchant");
-  var qrConfirmCode = $("#qr-confirm-code");
-  var qrConfirmAmount = $("#qr-confirm-amount");
-  var qrConfirmPay = $("#qr-confirm-pay");
-  var qrConfirmRescan = $("#qr-confirm-rescan");
   var qrRestartTimer = 0;
+  var payIntent = null;
 
   function setQrMessage(status, hint) {
     if (qrStatus) qrStatus.textContent = status;
@@ -1177,7 +1184,7 @@
   async function handleScan(raw) {
     var parsed = window.TapUGQR.parsePayload(raw);
     if (!parsed.ok) {
-      setQrMessage("That code couldn't be used", parsed.error);
+      setQrMessage("Invalid QR code", parsed.error);
       qrRestartTimer = window.setTimeout(function () {
         if (qrScanRadio && qrScanRadio.checked) startCamera();
       }, 1400);
@@ -1192,40 +1199,47 @@
     }
     if (!merchant) merchant = parsed.merchant || "";
 
-    // Keep the manual form pre-filled as a fallback if the user cancels.
-    var codeInput = $("#q-code");
-    var amountInput = $("#q-amt");
-    if (codeInput) codeInput.value = parsed.code;
-    if (amountInput && parsed.amount) amountInput.value = parsed.amount;
-    if (qrManual) qrManual.setAttribute("data-merchant", merchant);
-
-    // Populate the payment-options (confirm) panel with the scanned result.
-    if (qrConfirmPanel) {
-      qrConfirmPanel.setAttribute("data-qr-code", parsed.code);
-      qrConfirmPanel.setAttribute("data-qr-amount", parsed.amount || "");
-    }
-    if (qrConfirmMerchant) qrConfirmMerchant.textContent = merchant || parsed.code;
-    if (qrConfirmCode) qrConfirmCode.textContent = parsed.code;
-    if (qrConfirmAmount) {
-      qrConfirmAmount.textContent = parsed.amount
-        ? formatUGX(parsed.amount)
-        : "—";
-    }
-
-    setQrMessage(
-      merchant ? "QR read: " + merchant : "QR code read",
-      "Review the payment options, then confirm."
-    );
-
-    // Stop the camera and show the payment-options panel.
     stopCamera();
-    if (qrConfirmRadio) qrConfirmRadio.checked = true;
+    closeToggle("m-qr");
 
-    if (parsed.amount) {
-      showToast("QR code read. Review the payment options, then confirm.");
-    } else {
-      showToast("QR code read. Enter the amount manually, then confirm.");
+    var intent = {
+      code: parsed.code,
+      merchant: merchant || parsed.code,
+      amount: parsed.amount || null
+    };
+
+    if (!currentUser) {
+      sessionStorage.setItem("tapug_pending_pay", JSON.stringify(intent));
+      showAuth();
+      showToast("Please sign in, then continue to pay.");
+      return;
     }
+
+    openPayPage(intent);
+  }
+
+  function openPayPage(intent) {
+    payIntent = intent;
+    sessionStorage.setItem("tapug_pay_intent", JSON.stringify(intent));
+
+    var payAmt = $("#pay-amt");
+    var payMerchant = $("#pay-merchant");
+    var payBalanceHint = $("#pay-balance-hint");
+    var payError = $("#pay-error");
+
+    if (payMerchant) payMerchant.textContent = intent.merchant;
+    if (payAmt) {
+      payAmt.value = intent.amount ? intent.amount : "";
+      payAmt.disabled = false;
+    }
+    if (payBalanceHint) {
+      payBalanceHint.textContent = currentUser
+        ? "Balance: " + formatUGX(currentUser.balance)
+        : "";
+    }
+    if (payError) payError.style.display = "none";
+
+    location.hash = "#pay";
   }
 
   if (qrScanRadio) {
@@ -1260,10 +1274,6 @@
           qrManual.reset();
           qrManual.setAttribute("data-merchant", "");
         }
-        if (qrConfirmPanel) {
-          qrConfirmPanel.setAttribute("data-qr-code", "");
-          qrConfirmPanel.setAttribute("data-qr-amount", "");
-        }
       }, 0);
     });
   }
@@ -1271,81 +1281,135 @@
   if (qrManual) {
     qrManual.addEventListener("submit", async function (event) {
       event.preventDefault();
-      if (!currentUser) return;
-
       var codeInput = $("#q-code");
       var amountInput = $("#q-amt");
       var code = codeInput ? codeInput.value.trim().toUpperCase() : "";
       var amount = Number(amountInput ? amountInput.value : 0);
 
-      setBusy(qrManual, true);
-      try {
-        var result = await store.qr({
-          code: code,
-          amount: amount,
-          merchant: qrManual.getAttribute("data-merchant") || ""
-        });
-        renderAccount(result.account);
-        stopCamera();
+      if (!/^[A-Z0-9-]{4,32}$/.test(code)) {
+        setFieldError("q-code", "Choose a valid merchant code.");
+        return;
+      }
+      if (!Number.isFinite(amount) || amount < 100) {
+        setFieldError("q-amt", "Enter a valid amount.");
+        return;
+      }
+
+      var merchant = qrManual.getAttribute("data-merchant") || code;
+      var intent = { code: code, merchant: merchant, amount: amount };
+
+      if (!currentUser) {
+        sessionStorage.setItem("tapug_pending_pay", JSON.stringify(intent));
         qrManual.reset();
-        qrManual.setAttribute("data-merchant", "");
         closeToggle("m-qr");
-        openResult({
-          title: "Payment successful",
-          message: result.message
-        });
-      } catch (error) {
-        reportError(error);
-      } finally {
-        setBusy(qrManual, false);
+        showAuth();
+        showToast("Please sign in, then continue to pay.");
+        return;
       }
+
+      openPayPage(intent);
+      qrManual.reset();
+      qrManual.setAttribute("data-merchant", "");
+      closeToggle("m-qr");
     });
   }
 
-  /* ---------- QR payment options (after a successful scan) ---------- */
+  /* ---------- QR pay page ---------- */
 
-  if (qrConfirmPay) {
-    qrConfirmPay.addEventListener("click", async function () {
-      if (!currentUser) return;
-      if (!qrConfirmPanel) return;
-      qrConfirmPay.disabled = true;
+  var payButton = $("#pay-button");
+  var payCancel = $("#pay-cancel");
+  var payAmt = $("#pay-amt");
+  var payError = $("#pay-error");
+
+  if (payButton) {
+    payButton.addEventListener("click", async function () {
+      if (!currentUser) {
+        location.hash = "#dashboard";
+        return;
+      }
+      if (!payIntent) {
+        location.hash = "#dashboard";
+        return;
+      }
+
+      var amount = Number(payAmt ? payAmt.value : 0);
+      if (!Number.isFinite(amount) || amount < 100) {
+        if (payError) {
+          payError.textContent = "Enter a valid amount.";
+          payError.style.display = "block";
+        }
+        return;
+      }
+
+      var methodEl = document.querySelector('input[name="pay-method"]:checked');
+      var method = methodEl ? methodEl.value : "wallet";
+
+      payButton.disabled = true;
+      if (payError) payError.style.display = "none";
+
       try {
-        var code = qrConfirmPanel.getAttribute("data-qr-code") || "";
-        var amount = Number(qrConfirmPanel.getAttribute("data-qr-amount") || 0);
-        var merchant = qrConfirmMerchant ? qrConfirmMerchant.textContent : "";
-
         var result = await store.qr({
-          code: code,
+          code: payIntent.code,
           amount: amount,
-          merchant: merchant
+          merchant: payIntent.merchant,
+          method: method
         });
         renderAccount(result.account);
-        stopCamera();
-        if (qrManual) {
-          qrManual.reset();
-          qrManual.setAttribute("data-merchant", "");
-        }
-        if (qrConfirmPanel) {
-          qrConfirmPanel.setAttribute("data-qr-code", "");
-          qrConfirmPanel.setAttribute("data-qr-amount", "");
-        }
+        payIntent = null;
+        sessionStorage.removeItem("tapug_pay_intent");
         closeToggle("m-qr");
         openResult({
           title: "Payment successful",
           message: result.message
         });
+        location.hash = "#dashboard";
       } catch (error) {
-        reportError(error);
+        if (payError) {
+          payError.textContent =
+            (error && error.message) ||
+            "The payment could not be completed. You have not been charged.";
+          payError.style.display = "block";
+        }
       } finally {
-        qrConfirmPay.disabled = false;
+        payButton.disabled = false;
       }
     });
   }
 
-  if (qrConfirmRescan) {
-    qrConfirmRescan.addEventListener("click", function () {
-      if (qrScanRadio) qrScanRadio.checked = true;
-      startCamera();
+  if (payCancel) {
+    payCancel.addEventListener("click", function () {
+      payIntent = null;
+      sessionStorage.removeItem("tapug_pay_intent");
+      location.hash = "#dashboard";
+    });
+  }
+
+  /* ---------- QR test generator ---------- */
+
+  var genMerchant = $("#gen-merchant");
+  var genAmt = $("#gen-amt");
+  var genButton = $("#gen-button");
+  var genQr = $("#gen-qr");
+  var genQrImg = $("#gen-qr-img");
+  var genQrLink = $("#gen-qr-link");
+
+  if (genButton) {
+    genButton.addEventListener("click", function () {
+      var code = genMerchant ? genMerchant.value : "";
+      var amount = genAmt ? genAmt.value : "";
+      var link =
+        location.origin +
+        location.pathname +
+        "#pay?merchant=" +
+        encodeURIComponent(code) +
+        (amount ? "&amount=" + encodeURIComponent(amount) : "");
+      if (genQrImg) {
+        genQrImg.src =
+          "https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=" +
+          encodeURIComponent(link);
+      }
+      if (genQrLink) genQrLink.textContent = link;
+      if (genQr) genQr.style.display = "block";
     });
   }
 
@@ -1368,6 +1432,7 @@
     closeResult();
     closeTransaction();
     stopCamera();
+    if (location.hash === "#pay") location.hash = "#dashboard";
   });
 
   /* ---------- start ---------- */
@@ -1379,6 +1444,17 @@
       var restored = await store.restore();
       if (restored) {
         enterApp(restored);
+        var pending = sessionStorage.getItem("tapug_pay_intent");
+        if (pending) {
+          try {
+            var intent = JSON.parse(pending);
+            openPayPage(intent);
+          } catch (error) {
+            /* Ignore malformed pending payment intent. */
+          }
+        } else if (location.hash.indexOf("#pay") === 0) {
+          location.hash = "#dashboard";
+        }
         return;
       }
     } catch (error) {

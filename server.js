@@ -989,6 +989,7 @@ async function handleQrPayment(req, res) {
 
   const code = String(body.code || "").trim().toUpperCase();
   const amount = parseAmount(body.amount, 500, 5000000);
+  const method = String(body.method || "wallet").toLowerCase();
 
   if (!/^[A-Z0-9-]{4,32}$/.test(code) || !MERCHANTS[code]) {
     throw badRequest(
@@ -1005,15 +1006,21 @@ async function handleQrPayment(req, res) {
   }
 
   const merchant = MERCHANTS[code];
+  const methodLabel =
+    method === "mtn"
+      ? "MTN MoMo"
+      : method === "airtel"
+        ? "Airtel Money"
+        : "Wallet";
 
   const entry = addTransaction(session.user, {
     dir: "out",
     title: merchant,
     amount: amount,
-    method: "Wallet",
+    method: methodLabel,
     category: "merchant",
     reference: code,
-    note: "QR payment"
+    note: "QR payment via " + methodLabel
   });
 
   sendJson(res, 200, {

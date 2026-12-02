@@ -21,6 +21,28 @@
       "since": "Dec 2026",
       "balance": 184500,
       "createdAt": "2026-12-02T09:12:56.914Z"
+    },
+    {
+      "id": "u_1W11SrD4Yp_G",
+      "name": "Demo user",
+      "phone": "0777 000 000",
+      "email": "game@gmail.com",
+      "passwordHash": "scrypt:b6fdd5d6671017a1109070d1225789de:3fcd76f1c42bdc5bbe4350cab28c73e331b4b07508b840387d5192d0028d8a4cd6ba1f257e4d7cb4d3f6574cba9a1f2c5e415c666dbf470b2bae5faeb119119b",
+      "walletId": "TUG-7312-2997",
+      "since": "Dec 2026",
+      "balance": 184500,
+      "createdAt": "2026-12-02T11:26:24.023Z"
+    },
+    {
+      "id": "u_33KfUsjYCeej",
+      "name": "Demo user",
+      "phone": "0777 777 777",
+      "email": "you@gmail.com",
+      "passwordHash": "scrypt:9f13a13125641348effa3dda5740f9e7:f573f1163bfbbf0aa5df2819147925417f1589bf1852d2a85df2f17928c4423c863e25f0e56c1b4eb2817062f7f5a43b0f7d3835d016cbe0e36375eb0ba163b0",
+      "walletId": "TUG-9511-5357",
+      "since": "Dec 2026",
+      "balance": 0,
+      "createdAt": "2026-12-02T11:32:53.835Z"
     }
   ],
   "transactions": [
@@ -303,6 +325,174 @@
       "category": "opening",
       "note": "",
       "reason": ""
+    },
+    {
+      "id": "txn_XP2K-C2EMsAM",
+      "userId": "u_1W11SrD4Yp_G",
+      "dir": "out",
+      "status": "completed",
+      "title": "Quality Supermarket",
+      "amount": 12000,
+      "date": "2026-12-02T09:26:24.023Z",
+      "method": "MTN MoMo",
+      "reference": "TP-QSM-7731",
+      "category": "merchant",
+      "note": "",
+      "reason": ""
+    },
+    {
+      "id": "txn_0_ovHrE2iyWC",
+      "userId": "u_1W11SrD4Yp_G",
+      "dir": "out",
+      "status": "completed",
+      "title": "Mobile airtime",
+      "amount": 5000,
+      "date": "2026-12-02T06:26:24.023Z",
+      "method": "Airtel Money",
+      "reference": "TP-AIR-2290",
+      "category": "airtime",
+      "note": "0771 000 001 (demo)",
+      "reason": ""
+    },
+    {
+      "id": "txn_Ljn6_vvryMwz",
+      "userId": "u_1W11SrD4Yp_G",
+      "dir": "in",
+      "status": "completed",
+      "title": "Received from Demo contact",
+      "amount": 50000,
+      "date": "2026-12-01T15:26:24.023Z",
+      "method": "MTN MoMo",
+      "reference": "TP-RCV-1184",
+      "category": "transfer",
+      "note": "",
+      "reason": ""
+    },
+    {
+      "id": "txn_S27Yf9fJYm94",
+      "userId": "u_1W11SrD4Yp_G",
+      "dir": "out",
+      "status": "completed",
+      "title": "Electricity payment",
+      "amount": 25000,
+      "date": "2026-11-29T11:26:24.023Z",
+      "method": "MTN MoMo",
+      "reference": "TP-BILL-6502",
+      "category": "bill",
+      "note": "DEMO-BILL-001",
+      "reason": ""
+    },
+    {
+      "id": "txn_k0ujd6dXeOC1",
+      "userId": "u_1W11SrD4Yp_G",
+      "dir": "in",
+      "status": "completed",
+      "title": "Top-up from MTN MoMo",
+      "amount": 100000,
+      "date": "2026-11-12T11:26:24.023Z",
+      "method": "MTN MoMo",
+      "reference": "TOP-8831",
+      "category": "topup",
+      "note": "",
+      "reason": ""
+    },
+    {
+      "id": "txn_kGo7vAzVllpQ",
+      "userId": "u_1W11SrD4Yp_G",
+      "dir": "in",
+      "status": "completed",
+      "title": "Opening demo balance",
+      "amount": 76500,
+      "date": "2026-10-23T11:26:24.023Z",
+      "method": "Wallet",
+      "reference": "TUG-OPENING",
+      "category": "opening",
+      "note": "",
+      "reason": ""
+    },
+    {
+      "id": "txn_ayyGtHHAB4y1",
+      "userId": "u_33KfUsjYCeej",
+      "dir": "out",
+      "status": "completed",
+      "title": "Quality Supermarket",
+      "amount": 12000,
+      "date": "2026-12-02T09:32:53.835Z",
+      "method": "MTN MoMo",
+      "reference": "TP-QSM-7731",
+      "category": "merchant",
+      "note": "",
+      "reason": ""
+    },
+    {
+      "id": "txn_Qk_JLAN-kupc",
+      "userId": "u_33KfUsjYCeej",
+      "dir": "out",
+      "status": "completed",
+      "title": "Mobile airtime",
+      "amount": 5000,
+      "date": "2026-12-02T06:32:53.835Z",
+      "method": "Airtel Money",
+      "reference": "TP-AIR-2290",
+      "category": "airtime",
+      "note": "0771 000 001 (demo)",
+      "reason": ""
+    },
+    {
+      "id": "txn_s3D4S6qZlikn",
+      "userId": "u_33KfUsjYCeej",
+      "dir": "in",
+      "status": "completed",
+      "title": "Received from Demo contact",
+      "amount": 50000,
+      "date": "2026-12-01T15:32:53.835Z",
+      "method": "MTN MoMo",
+      "reference": "TP-RCV-1184",
+      "category": "transfer",
+      "note": "",
+      "reason": ""
+    },
+    {
+      "id": "txn_ohBRbZaBn8Rt",
+      "userId": "u_33KfUsjYCeej",
+      "dir": "out",
+      "status": "completed",
+      "title": "Electricity payment",
+      "amount": 25000,
+      "date": "2026-11-29T11:32:53.835Z",
+      "method": "MTN MoMo",
+      "reference": "TP-BILL-6502",
+      "category": "bill",
+      "note": "DEMO-BILL-001",
+      "reason": ""
+    },
+    {
+      "id": "txn_FwqvveMgt0s9",
+      "userId": "u_33KfUsjYCeej",
+      "dir": "in",
+      "status": "completed",
+      "title": "Top-up from MTN MoMo",
+      "amount": 100000,
+      "date": "2026-11-12T11:32:53.835Z",
+      "method": "MTN MoMo",
+      "reference": "TOP-8831",
+      "category": "topup",
+      "note": "",
+      "reason": ""
+    },
+    {
+      "id": "txn_DApSXnPkejdr",
+      "userId": "u_33KfUsjYCeej",
+      "dir": "in",
+      "status": "completed",
+      "title": "Opening demo balance",
+      "amount": 76500,
+      "date": "2026-10-23T11:32:53.835Z",
+      "method": "Wallet",
+      "reference": "TUG-OPENING",
+      "category": "opening",
+      "note": "",
+      "reason": ""
     }
   ],
   "sessions": {
@@ -310,11 +500,6 @@
       "userId": "demo-paul",
       "expiresAt": 1798784701855,
       "createdAt": 1796192701855
-    },
-    "574f2f3309978009b9a9e80917ee3484c1a994d77842260ccd6842c12bf2f37f": {
-      "userId": "demo-paul",
-      "expiresAt": 1796242337553,
-      "createdAt": 1796199137553
     },
     "b5eee902c1356e2c5cd9e826d322fc8f35d0a76966851cbc2383826fa2182fbb": {
       "userId": "demo-paul",
@@ -330,6 +515,16 @@
       "userId": "demo-paul",
       "expiresAt": 1796247338820,
       "createdAt": 1796204138820
+    },
+    "ab97102d37f571ca5f4bba3bed927c9eab059d2e1cda5dacd47825244c21a3f9": {
+      "userId": "u_33KfUsjYCeej",
+      "expiresAt": 1798803173836,
+      "createdAt": 1796211173836
+    },
+    "90f00c8d217dad85e1534fb39aa33fbb01f7ad21f4e199b8420e621e4bef3c3a": {
+      "userId": "demo-paul",
+      "expiresAt": 1796254417943,
+      "createdAt": 1796211217943
     }
   }
 }
