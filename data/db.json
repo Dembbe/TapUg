@@ -8,7 +8,7 @@
       "passwordHash": "scrypt:745c3114d8f85237419afec606dc15b6:e891fbb263c15f89f5bbc342bed12c123964d9314635554ce07a5ddc83937abf9bb7b78edd47ed25a9a613e9ebee19eb4aeb2a1aad86923f20a0dded30e0d976",
       "walletId": "TUG-0042-7781",
       "since": "Jan 2026",
-      "balance": 171500,
+      "balance": 151500,
       "createdAt": "2026-12-02T06:24:10.391Z"
     }
   ],
@@ -166,6 +166,20 @@
       "category": "merchant",
       "note": "Contactless payment",
       "reason": ""
+    },
+    {
+      "id": "txn_jOdSWSrZld0y",
+      "userId": "demo-paul",
+      "dir": "out",
+      "status": "completed",
+      "title": "Sent to Amina Nakato (demo)",
+      "amount": 20000,
+      "date": "2026-12-02T08:14:52.525Z",
+      "method": "Wallet",
+      "reference": "SND-6801-0755",
+      "category": "transfer",
+      "note": "Simulated demo transfer",
+      "reason": ""
     }
   ],
   "sessions": {
@@ -173,6 +187,11 @@
       "userId": "demo-paul",
       "expiresAt": 1798784701855,
       "createdAt": 1796192701855
+    },
+    "574f2f3309978009b9a9e80917ee3484c1a994d77842260ccd6842c12bf2f37f": {
+      "userId": "demo-paul",
+      "expiresAt": 1796242337553,
+      "createdAt": 1796199137553
     }
   }
 }
