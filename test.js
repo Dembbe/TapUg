@@ -76,6 +76,10 @@ check("health endpoint returns security headers and a CSRF cookie", async (base)
   assert.equal(response.headers.get("x-frame-options"), "DENY");
   assert.equal(response.headers.get("referrer-policy"), "same-origin");
   assert.match(response.headers.get("content-security-policy") || "", /default-src 'self'/);
+  assert.match(
+    response.headers.get("content-security-policy") || "",
+    /img-src 'self' data: blob: https:\/\/api\.qrserver\.com/
+  );
   assert.ok(csrf(), "expected tapug_csrf cookie");
 });
 
@@ -147,6 +151,54 @@ check("payments deduct from the wallet", async (base) => {
   assert.equal(data.merchant, "Quality Supermarket");
 });
 
+check("demo QR payments use the submitted amount and merchant", async (base) => {
+  const before = await request(base + "/api/me");
+  const beforeData = await before.json();
+  const response = await request(base + "/api/payments/qr", {
+    method: "POST",
+    body: { code: "TUG-QSM-7731", amount: 1000 },
+    headers: { "X-TapUG-CSRF": csrf() }
+  });
+  assert.equal(response.status, 200);
+  const data = await response.json();
+  assert.equal(data.account.user.balance, beforeData.account.user.balance - 1000);
+  assert.equal(data.merchant, "Quality Supermarket");
+  assert.match(data.message, /UGX 1,000 paid to Quality Supermarket\./);
+});
+
+check("demo QR payments can use a larger amount", async (base) => {
+  const topup = await request(base + "/api/wallet/topup", {
+    method: "POST",
+    body: { amount: 1000000, method: "mtn" },
+    headers: { "X-TapUG-CSRF": csrf() }
+  });
+  assert.equal(topup.status, 200);
+
+  const before = await request(base + "/api/me");
+  const beforeData = await before.json();
+  const response = await request(base + "/api/payments/qr", {
+    method: "POST",
+    body: { code: "TUG-CAFE-01", amount: 1000000 },
+    headers: { "X-TapUG-CSRF": csrf() }
+  });
+  assert.equal(response.status, 200);
+  const data = await response.json();
+  assert.equal(data.merchant, "Cafe Javas");
+  assert.equal(data.account.user.balance, beforeData.account.user.balance - 1000000);
+  assert.match(data.message, /UGX 1,000,000 paid to Cafe Javas\./);
+});
+
+check("insufficient balance is reported for demo payments", async (base) => {
+  const response = await request(base + "/api/payments/qr", {
+    method: "POST",
+    body: { code: "TUG-QSM-7731", amount: 5000000 },
+    headers: { "X-TapUG-CSRF": csrf() }
+  });
+  assert.equal(response.status, 402);
+  const data = await response.json();
+  assert.match(data.error, /Insufficient balance/);
+});
+
 check("transfers only accept fictional demo recipients", async (base) => {
   const response = await request(base + "/api/wallet/send", {
     method: "POST",
@@ -186,10 +238,12 @@ check("unknown demo recipients and merchant codes are rejected", async (base) =>
 check("a payment larger than the balance is rejected", async (base) => {
   const response = await request(base + "/api/payments/tap", {
     method: "POST",
-    body: { merchant: "Test merchant", amount: 999999999 },
+    body: { merchant: "Quality Supermarket", amount: 5000000 },
     headers: { "X-TapUG-CSRF": csrf() }
   });
-  assert.equal(response.status, 400);
+  assert.equal(response.status, 402);
+  const data = await response.json();
+  assert.match(data.error, /Insufficient balance/);
 });
 
 check("registration creates a separate account", async (base) => {

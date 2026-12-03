@@ -26,6 +26,8 @@ TapUG is a **student demo/prototype** of a mobile wallet interface. It is **not*
 - Simulated wallet balance updates: top-ups add demo money, payments deduct demo money.
 - QR camera scanning on supported devices using `getUserMedia` + `BarcodeDetector`, with a `jsQR` fallback.
 - Manual selection of fictional demo merchant codes when camera access is unavailable.
+- Demo QR generation for a chosen merchant and amount, plus a proof QR shown after a completed demo payment.
+- The proof QR encodes a demo payment link with the merchant code, amount and transaction ID; scanning it with the built-in scanner opens the payment page.
 - Clear “Demo prototype — no real money” notices on the auth screen and inside the app.
 - Security hardening:
   - HTTPS support (required for camera access on phones).
@@ -36,6 +38,14 @@ TapUG is a **student demo/prototype** of a mobile wallet interface. It is **not*
   - Private files blocked from static serving (`data/`, `server.js`, `test.js`, etc.).
   - `robots.txt` and `.well-known/security.txt`.
 - `robots.txt` asks search engines not to crawl the API, data and server files.
+
+## QR codes and proof
+
+- The demo QR generator creates a QR code for a chosen fictional merchant and optional amount. Scanning it with the built-in scanner opens the payment page pre-filled with that demo merchant and amount.
+- After a successful demo payment, the result screen shows a transaction proof and generates a proof QR. The proof includes the transaction ID, amount, status, merchant, reference and timestamp.
+- The proof QR points back to the demo payment link with the merchant code, amount and transaction ID, so the same scanner can read it.
+- Demo payments use the submitted amount and selected fictional merchant; the success screen and transaction history show the real amount, merchant and transaction ID.
+- Payments larger than the demo wallet balance are rejected with an “Insufficient balance” message.
 
 ## Run locally
 

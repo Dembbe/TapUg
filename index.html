@@ -1745,14 +1745,44 @@
               <svg class="ic ic-sm"><use href="#i-x" /></svg>
             </button>
           </div>
+          <div class="field">
+            <label for="tap-amount">Amount (UGX)</label>
+            <div class="prefix-wrap">
+              <span>UGX</span>
+              <input
+                class="input"
+                id="tap-amount"
+                name="amount"
+                type="number"
+                inputmode="numeric"
+                min="500"
+                max="1000000"
+                step="100"
+                value="12000"
+                required
+              />
+            </div>
+            <span class="hint">Minimum UGX 500. Fake demo money.</span>
+          </div>
+          <div class="field">
+            <label for="tap-merchant">Merchant</label>
+            <select class="input" id="tap-merchant" name="merchant">
+              <option value="Quality Supermarket">Quality Supermarket (demo)</option>
+              <option value="Cafe Javas">Cafe Javas (demo)</option>
+              <option value="SafeBoda Ride">SafeBoda Ride (demo)</option>
+              <option value="Kikuubo Market">Kikuubo Market (demo)</option>
+              <option value="Campus Canteen">Campus Canteen (demo)</option>
+            </select>
+            <span class="hint">Fictional demo merchant only.</span>
+          </div>
           <div class="amount-hero">
             <p>Amount</p>
-            <strong>UGX 12,000</strong>
+            <strong id="tap-amount-display">UGX 12,000</strong>
           </div>
           <dl class="dl">
             <div>
               <dt>Merchant</dt>
-              <dd>Quality Supermarket</dd>
+              <dd id="tap-merchant-display">Quality Supermarket</dd>
             </div>
             <div>
               <dt>Payment method</dt>
@@ -1790,6 +1820,12 @@
             </div>
             <h2>Payment successful</h2>
             <p data-tap-result>UGX 12,000 paid to Quality Supermarket.</p>
+            <dl class="dl" style="margin-top:16px; text-align:left;">
+              <div>
+                <dt>Transaction ID</dt>
+                <dd data-tap-txn-id>—</dd>
+              </div>
+            </dl>
             <div class="btn-row">
               <button type="reset" form="tap-form" class="btn btn-primary">
                 Done
@@ -2482,6 +2518,48 @@
           <button type="button" class="btn btn-primary" data-close-result>
             Done
           </button>
+        </div>
+        <div class="proof" id="proof" hidden>
+          <h3>Proof of transaction</h3>
+          <p class="hint">
+            This demo proof is generated from the completed transaction. No real
+            money or personal data is involved.
+          </p>
+          <dl class="dl">
+            <div>
+              <dt>Transaction ID</dt>
+              <dd data-proof-id></dd>
+            </div>
+            <div>
+              <dt>Amount</dt>
+              <dd data-proof-amount></dd>
+            </div>
+            <div>
+              <dt>Status</dt>
+              <dd data-proof-status></dd>
+            </div>
+            <div>
+              <dt>Merchant</dt>
+              <dd data-proof-merchant></dd>
+            </div>
+            <div>
+              <dt>Reference</dt>
+              <dd data-proof-ref></dd>
+            </div>
+            <div>
+              <dt>Date</dt>
+              <dd data-proof-date></dd>
+            </div>
+          </dl>
+          <div class="proof-qr">
+            <img
+              id="proof-qr-img"
+              src=""
+              alt="Proof QR code"
+              style="width: 220px; height: 220px; border-radius: 14px; border: 1px solid var(--line); background: #fff; padding: 8px; display: block; margin: 0 auto;"
+            />
+            <p id="proof-qr-link" class="hint" style="word-break: break-all"></p>
+          </div>
         </div>
         <div class="note">Demo only — no real money leaves this device.</div>
       </div>

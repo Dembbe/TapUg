@@ -48,7 +48,7 @@ const SECURITY_HEADERS = {
     "form-action 'self'",
     "script-src 'self'",
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: blob:",
+    "img-src 'self' data: blob: https://api.qrserver.com",
     "media-src 'self' blob:",
     "connect-src 'self'"
   ].join("; ")
@@ -140,6 +140,14 @@ function randomDigits(length) {
 
 function makeWalletId() {
   return "TUG-" + randomDigits(4) + "-" + randomDigits(4);
+}
+
+function generateUniqueMerchantCode() {
+  let code;
+  do {
+    code = "TUG-" + randomDigits(6);
+  } while (db.users.some((user) => user.merchantCode === code));
+  return code;
 }
 
 function makeReference(prefix) {
@@ -295,6 +303,8 @@ function seedDatabase() {
     walletId: "TUG-0042-7781",
     since: "Jan 2026",
     balance: 184500,
+    merchantCode: "TUG-004277",
+    acceptPayments: true,
     createdAt: new Date().toISOString()
   };
   db = {
@@ -325,6 +335,12 @@ function loadDatabase() {
         if (user.name === "Paul") user.name = "Demo user";
         if (String(user.email).toLowerCase() === "paul@example.com") {
           user.email = "demo@example.com";
+        }
+        if (typeof user.acceptPayments !== "boolean") {
+          user.acceptPayments = false;
+        }
+        if (!user.merchantCode && user.acceptPayments) {
+          user.merchantCode = generateUniqueMerchantCode();
         }
       });
       return;
@@ -520,6 +536,8 @@ function publicUser(user) {
     phone: user.phone,
     email: user.email,
     walletId: user.walletId,
+    merchantCode: user.merchantCode || null,
+    acceptPayments: Boolean(user.acceptPayments),
     since: user.since,
     balance: user.balance
   };
@@ -663,6 +681,7 @@ async function handleRegister(req, res) {
     walletId = makeWalletId();
   }
 
+  const acceptPayments = Boolean(body.acceptPayments);
   const user = {
     id: randomId("u_"),
     name: "Demo user",
@@ -670,6 +689,8 @@ async function handleRegister(req, res) {
     email: email,
     passwordHash: hashPassword(password),
     walletId: walletId,
+    merchantCode: acceptPayments ? generateUniqueMerchantCode() : null,
+    acceptPayments: acceptPayments,
     since: monthYear(),
     balance: 0,
     createdAt: new Date().toISOString()
@@ -831,7 +852,7 @@ async function handleSend(req, res) {
   }
   if (session.user.balance < amount) {
     throw paymentRequired(
-      "Not enough money in your wallet. Add money first, then try again."
+      "Insufficient balance. Add money before trying again."
     );
   }
 
@@ -866,9 +887,11 @@ async function handleTapPayment(req, res) {
   const body = await readJson(req);
 
   const requestedMerchant = String(body.merchant || "").trim().slice(0, 80);
-  const merchant = Object.values(MERCHANTS).includes(requestedMerchant)
-    ? requestedMerchant
-    : "Quality Supermarket (demo)";
+  const merchantKey =
+    Object.keys(MERCHANTS).find(
+      (key) => MERCHANTS[key] === requestedMerchant
+    ) || requestedMerchant;
+  const merchant = MERCHANTS[merchantKey] || "Quality Supermarket (demo)";
   const amount = parseAmount(body.amount, 500, 1000000);
 
   if (amount === null) {
@@ -876,7 +899,7 @@ async function handleTapPayment(req, res) {
   }
   if (session.user.balance < amount) {
     throw paymentRequired(
-      "Not enough money in your wallet. Add money first, then try again."
+      "Insufficient balance. Add money before trying again."
     );
   }
 
@@ -911,7 +934,7 @@ async function handleBillPayment(req, res) {
   }
   if (session.user.balance < amount) {
     throw paymentRequired(
-      "Not enough money in your wallet. Add money first, then try again."
+      "Insufficient balance. Add money before trying again."
     );
   }
 
@@ -955,7 +978,7 @@ async function handleAirtime(req, res) {
   }
   if (session.user.balance < amount) {
     throw paymentRequired(
-      "Not enough money in your wallet. Add money first, then try again."
+      "Insufficient balance. Add money before trying again."
     );
   }
 
@@ -1001,7 +1024,7 @@ async function handleQrPayment(req, res) {
   }
   if (session.user.balance < amount) {
     throw paymentRequired(
-      "Not enough money in your wallet. Add money first, then try again."
+      "Insufficient balance. Add money before trying again."
     );
   }
 

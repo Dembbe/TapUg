@@ -8,8 +8,9 @@
       "passwordHash": "scrypt:745c3114d8f85237419afec606dc15b6:e891fbb263c15f89f5bbc342bed12c123964d9314635554ce07a5ddc83937abf9bb7b78edd47ed25a9a613e9ebee19eb4aeb2a1aad86923f20a0dded30e0d976",
       "walletId": "TUG-0042-7781",
       "since": "Jan 2026",
-      "balance": 2151500,
-      "createdAt": "2026-12-02T06:24:10.391Z"
+      "balance": 2139500,
+      "createdAt": "2026-12-02T06:24:10.391Z",
+      "acceptPayments": false
     },
     {
       "id": "u_ZaK-3vFk0Wv2",
@@ -20,7 +21,8 @@
       "walletId": "TUG-2754-2572",
       "since": "Dec 2026",
       "balance": 184500,
-      "createdAt": "2026-12-02T09:12:56.914Z"
+      "createdAt": "2026-12-02T09:12:56.914Z",
+      "acceptPayments": false
     },
     {
       "id": "u_1W11SrD4Yp_G",
@@ -31,7 +33,8 @@
       "walletId": "TUG-7312-2997",
       "since": "Dec 2026",
       "balance": 184500,
-      "createdAt": "2026-12-02T11:26:24.023Z"
+      "createdAt": "2026-12-02T11:26:24.023Z",
+      "acceptPayments": false
     },
     {
       "id": "u_33KfUsjYCeej",
@@ -42,7 +45,8 @@
       "walletId": "TUG-9511-5357",
       "since": "Dec 2026",
       "balance": 0,
-      "createdAt": "2026-12-02T11:32:53.835Z"
+      "createdAt": "2026-12-02T11:32:53.835Z",
+      "acceptPayments": false
     }
   ],
   "transactions": [
@@ -493,6 +497,20 @@
       "category": "opening",
       "note": "",
       "reason": ""
+    },
+    {
+      "id": "txn_YnWYOtYbHGPL",
+      "userId": "demo-paul",
+      "dir": "out",
+      "status": "completed",
+      "title": "Quality Supermarket",
+      "amount": 12000,
+      "date": "2026-12-03T08:33:56.147Z",
+      "method": "Wallet",
+      "reference": "TAP-5673-2819",
+      "category": "merchant",
+      "note": "Contactless payment",
+      "reason": ""
     }
   ],
   "sessions": {
@@ -501,30 +519,20 @@
       "expiresAt": 1798784701855,
       "createdAt": 1796192701855
     },
-    "b5eee902c1356e2c5cd9e826d322fc8f35d0a76966851cbc2383826fa2182fbb": {
-      "userId": "demo-paul",
-      "expiresAt": 1796244231435,
-      "createdAt": 1796201031435
-    },
     "9e98e971b27799ff32a76720d0df2523825ab2cf49b74f3a658dadeaa1f398e0": {
       "userId": "u_ZaK-3vFk0Wv2",
       "expiresAt": 1798794776914,
       "createdAt": 1796202776914
-    },
-    "0f948d247860e743e40e1e1384d18d21b5bfedd2f6e9efa1c305ff59124ab604": {
-      "userId": "demo-paul",
-      "expiresAt": 1796247338820,
-      "createdAt": 1796204138820
     },
     "ab97102d37f571ca5f4bba3bed927c9eab059d2e1cda5dacd47825244c21a3f9": {
       "userId": "u_33KfUsjYCeej",
       "expiresAt": 1798803173836,
       "createdAt": 1796211173836
     },
-    "90f00c8d217dad85e1534fb39aa33fbb01f7ad21f4e199b8420e621e4bef3c3a": {
+    "4ed2d15877b8a2e04b16c52fd1149722eb074a1db1199ff0f444e9960fd737b1": {
       "userId": "demo-paul",
-      "expiresAt": 1796254417943,
-      "createdAt": 1796211217943
+      "expiresAt": 1798878799554,
+      "createdAt": 1796286799554
     }
   }
 }

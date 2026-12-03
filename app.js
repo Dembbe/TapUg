@@ -362,6 +362,68 @@
   }
 
   /* ---------- dialogs ---------- */
+  var lastResultTransaction = null;
+
+  function buildProofPayload(tx) {
+    var code = "TUG-QSM-7731";
+    var merchant = "Quality Supermarket";
+    var amount = 100;
+
+    if (tx && tx.category === "merchant") {
+      var candidate = String(tx.reference || "").toUpperCase();
+      if (
+        window.TapUGStore &&
+        window.TapUGStore.MERCHANTS &&
+        window.TapUGStore.MERCHANTS[candidate]
+      ) {
+        code = candidate;
+        merchant = window.TapUGStore.MERCHANTS[candidate];
+      }
+      amount = Number(tx.amount) || amount;
+    }
+
+    var params = new URLSearchParams();
+    params.set("code", code);
+    params.set("amount", String(Math.round(amount)));
+    if (tx && tx.id) params.set("txn", tx.id);
+    return (
+      location.origin + location.pathname + "#pay?" + params.toString()
+    );
+  }
+
+  function renderProof(tx) {
+    var proof = $("#proof");
+    if (!proof || !tx) {
+      if (proof) proof.hidden = true;
+      return;
+    }
+
+    proof.hidden = false;
+
+    var id = $("[data-proof-id]", proof);
+    var amount = $("[data-proof-amount]", proof);
+    var status = $("[data-proof-status]", proof);
+    var reference = $("[data-proof-ref]", proof);
+    var date = $("[data-proof-date]", proof);
+    var qr = $("#proof-qr-img", proof);
+    var link = $("#proof-qr-link", proof);
+    var merchant = $("[data-proof-merchant]", proof);
+
+    if (id) id.textContent = tx.id || "—";
+    if (merchant) merchant.textContent = tx.title || "—";
+    if (amount) amount.textContent = (tx.dir === "in" ? "+" : "-") + "UGX " + formatUGX(tx.amount);
+    if (status) {
+      status.textContent = statusText(tx.status);
+      status.className = "status " + statusClass(tx.status);
+    }
+    if (reference) reference.textContent = tx.reference || "—";
+    if (date) date.textContent = fullDateLabel(tx.date);
+
+    var payload = buildProofPayload(tx);
+    if (qr) qr.src = "https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=" + encodeURIComponent(payload);
+    if (link) link.textContent = payload;
+  }
+
   function openResult(options) {
     var modal = $("#result");
     if (!modal) return;
@@ -379,6 +441,9 @@
     modal.setAttribute("data-open", "1");
     var button = $("[data-close-result]", modal);
     if (button) button.focus();
+
+    lastResultTransaction = options.transaction || null;
+    renderProof(lastResultTransaction && options.proof ? lastResultTransaction : null);
   }
 
   function closeResult() {
@@ -1081,6 +1146,20 @@
   }
 
   /* ---------- tap to pay ---------- */
+  var tapAmountInput = document.querySelector("#tap-amount");
+  var tapMerchantInput = document.querySelector("#tap-merchant");
+  function syncTapSummary() {
+    var amountDisplay = document.querySelector("#tap-amount-display");
+    var merchantDisplay = document.querySelector("#tap-merchant-display");
+    if (tapAmountInput) {
+      var amountValue = Number(tapAmountInput.value);
+      if (amountDisplay) amountDisplay.textContent = "UGX " + formatUGX(Number.isFinite(amountValue) ? amountValue : 0);
+    }
+    if (tapMerchantInput && merchantDisplay) merchantDisplay.textContent = tapMerchantInput.value;
+  }
+  if (tapAmountInput) tapAmountInput.addEventListener("input", syncTapSummary);
+  if (tapMerchantInput) tapMerchantInput.addEventListener("change", syncTapSummary);
+
   var tapConfirm = $("[data-tap-confirm]");
   if (tapConfirm) {
     tapConfirm.addEventListener("click", async function () {
@@ -1093,8 +1172,10 @@
       var resultText = $("[data-tap-result]");
       var errorText = $("[data-tap-error]");
       var failed = document.getElementById("ts-fail");
-      var merchant = "Quality Supermarket";
-      var amount = 12000;
+      var merchantInput = document.querySelector("#tap-merchant");
+      var amountInput = document.querySelector("#tap-amount");
+      var merchant = merchantInput ? merchantInput.value : "Quality Supermarket";
+      var amount = Number(amountInput ? amountInput.value : 12000);
 
       try {
         var result = await store.tap({
@@ -1103,6 +1184,8 @@
         });
         renderAccount(result.account);
         if (resultText) resultText.textContent = result.message;
+        var tapTxnId = $("[data-tap-txn-id]");
+        if (tapTxnId && result.transaction) tapTxnId.textContent = result.transaction.id || "—";
         showToast(result.message);
       } catch (error) {
         if (failed) failed.checked = true;
@@ -1360,7 +1443,9 @@
         closeToggle("m-qr");
         openResult({
           title: "Payment successful",
-          message: result.message
+          message: result.message,
+          transaction: result.transaction,
+          proof: true
         });
         location.hash = "#dashboard";
       } catch (error) {

@@ -836,7 +836,7 @@
       }
       if (user.balance < amount) {
         throw new StoreError(
-          "Not enough money in your wallet. Add money first, then try again.",
+          "Insufficient balance. Add money before trying again.",
           402
         );
       }
@@ -870,20 +870,20 @@
       var user = this.requireUser();
       var amount = Math.round(Number(payload.amount));
       var requestedMerchant = String(payload.merchant || "").trim().slice(0, 80);
-      var merchant = Object.keys(MERCHANTS)
-        .map(function (key) {
-          return MERCHANTS[key];
-        })
-        .includes(requestedMerchant)
-        ? requestedMerchant
-        : "Quality Supermarket (demo)";
+      var merchantKey =
+        Object.keys(MERCHANTS).find(
+          function (key) {
+            return MERCHANTS[key] === requestedMerchant;
+          }
+        ) || requestedMerchant;
+      var merchant = MERCHANTS[merchantKey] || "Quality Supermarket (demo)";
 
       if (!Number.isFinite(amount) || amount < 500 || amount > 1000000) {
         throw new StoreError("The payment amount is not valid.", 400);
       }
       if (user.balance < amount) {
         throw new StoreError(
-          "Not enough money in your wallet. Add money first, then try again.",
+          "Insufficient balance. Add money before trying again.",
           402
         );
       }
@@ -920,7 +920,7 @@
       }
       if (user.balance < amount) {
         throw new StoreError(
-          "Not enough money in your wallet. Add money first, then try again.",
+          "Insufficient balance. Add money before trying again.",
           402
         );
       }
@@ -969,7 +969,7 @@
       }
       if (user.balance < amount) {
         throw new StoreError(
-          "Not enough money in your wallet. Add money first, then try again.",
+          "Insufficient balance. Add money before trying again.",
           402
         );
       }
@@ -1019,7 +1019,7 @@
       }
       if (user.balance < amount) {
         throw new StoreError(
-          "Not enough money in your wallet. Add money first, then try again.",
+          "Insufficient balance. Add money before trying again.",
           402
         );
       }

@@ -361,6 +361,11 @@ textarea.input { padding: 14px 16px; min-height: 110px; resize: vertical; }
 .big-ic.wait { background: var(--soft); }
 .sheet-center h2 { margin-bottom: 6px; }
 .note { margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: var(--soft); font-size: 13px; color: var(--muted); }
+.proof { margin-top: 18px; text-align: left; }
+.proof h3 { margin-bottom: 6px; font-size: 17px; }
+.proof .dl { margin-top: 0; }
+.proof-qr { margin-top: 16px; text-align: center; }
+.proof-qr img { width: 220px; height: 220px; border-radius: 14px; border: 1px solid var(--line); background: #fff; padding: 8px; display: block; margin: 0 auto; }
 
 /* Tap-to-pay states: radios inside the sheet decide which panel shows */
 .tp { display: none; position: relative; }
