@@ -8,10 +8,22 @@
     "start": "node server.js",
     "start:secure": "node server.js",
     "check": "node --check server.js && node --check boot.js && node --check store.js && node --check qr.js && node --check app.js",
-    "test": "node test.js"
+    "test": "node test.js",
+    "cap:sync": "cap sync",
+    "cap:add:android": "cap add android",
+    "cap:add:ios": "cap add ios"
   },
   "engines": {
     "node": ">=18"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "dependencies": {
+    "@capacitor/android": "^9.1.0",
+    "@capacitor/cli": "^9.1.0",
+    "@capacitor/core": "^9.1.0",
+    "@capacitor/ios": "^9.1.0"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2"
+  }
 }

@@ -53,6 +53,18 @@ TapUG is a **student demo/prototype** of a mobile wallet interface. It is **not*
 - Withdrawals deduct demo money from the wallet balance; the amount is validated and a simulated transaction record is kept.
 - Withdraw destinations are demo-only (fictional numbers/bank labels). No real mobile-money or bank account is linked or collected.
 
+## Native mobile app (Android & iOS via Capacitor)
+
+The TapUG web app is wrapped with [Capacitor](https://capacitorjs.com/) so it can be installed as a native app on both Android and iOS.
+
+- Android: `npm run cap:add:android`, then open the `android/` folder in Android Studio and run the app.
+- iOS: `npm run cap:add:ios`, then open the `ios/` folder in Xcode and run the app (requires macOS).
+
+The native shell loads the local demo server (see `capacitor.config.json` → `server.url`, override with the `CAP_SERVER_URL` env var). Start the demo server first, then build and run the native app on a device/emulator.
+
+- Camera permissions for QR scanning are declared in `android/app/src/main/AndroidManifest.xml` and `ios/App/App/Info.plist`.
+- Final native builds (APK / IPA) require Android Studio and Xcode respectively; those tools are not available in this environment.
+
 ## Run locally
 
 ```bash

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">TapUG</string>
+    <string name="title_activity_main">TapUG</string>
+    <string name="package_name">com.tapug.demo</string>
+    <string name="custom_url_scheme">com.tapug.demo</string>
+</resources>
