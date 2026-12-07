@@ -843,6 +843,14 @@
                     ><svg class="ic ic-sm"><use href="#i-plus" /></svg>Add
                     money</label
                   >
+                  <label
+                    for="m-wd"
+                    class="btn btn-ghost btn-block"
+                    role="button"
+                    tabindex="0"
+                    ><svg class="ic ic-sm"><use href="#i-out" /></svg>Withdraw
+                    money</label
+                  >
                 </article>
 
                 <section class="card">
@@ -1699,6 +1707,84 @@
       </div>
     </div>
 
+    <!-- Withdraw money -->
+    <input type="checkbox" id="m-wd" class="m-toggle" />
+    <div class="modal">
+      <label for="m-wd" class="modal-bg" aria-label="Close"></label>
+      <div class="sheet">
+        <div class="sheet-head">
+          <h2>Withdraw money</h2>
+          <label for="m-wd" class="close" aria-label="Close"
+            ><svg class="ic ic-sm"><use href="#i-x" /></svg
+          ></label>
+        </div>
+        <form id="withdraw-form" action="#confirm" method="get">
+          <div class="demo-strip" role="note">
+            <strong>Simulated withdrawal.</strong>
+            <span>
+              No real MoMo prompt, PIN, card number or bank detail is requested. The
+              balance decrease is fake demo money.
+            </span>
+          </div>
+          <div class="field">
+            <span class="label">Demo destination</span>
+            <div class="pills">
+              <label class="pill"
+                ><input type="radio" name="wd-method" value="mtn" checked /><span
+                  >MTN MoMo (demo)</span
+                ></label
+              >
+              <label class="pill"
+                ><input type="radio" name="wd-method" value="airtel" /><span
+                  >Airtel Money (demo)</span
+                ></label
+              >
+              <label class="pill"
+                ><input type="radio" name="wd-method" value="bank" /><span
+                  >Bank (demo)</span
+                ></label
+              >
+            </div>
+          </div>
+          <div class="field">
+            <label for="wd-amt">Amount</label>
+            <div class="prefix-wrap">
+              <span>UGX</span
+              ><input
+                class="input"
+                id="wd-amt"
+                name="amount"
+                type="number"
+                inputmode="numeric"
+                min="500"
+                max="1000000"
+                step="100"
+                placeholder="10000"
+                required
+              />
+            </div>
+            <span class="hint">Minimum UGX 500. Fake demo money.</span>
+          </div>
+          <div class="field">
+            <label for="wd-dest">Destination</label>
+            <input
+              class="input"
+              id="wd-dest"
+              name="destination"
+              type="text"
+              inputmode="tel"
+              placeholder="0777 000 000 (demo)"
+              maxlength="15"
+            />
+            <span class="hint">Demo destination only. No real numbers are collected.</span>
+          </div>
+          <button class="btn btn-primary btn-block" type="submit">
+            Withdraw
+          </button>
+        </form>
+      </div>
+    </div>
+
     <!-- Tap to pay (simulation only) -->
     <input type="checkbox" id="m-tap" class="m-toggle" form="tap-form" />
     <div class="modal">
@@ -1756,7 +1842,7 @@
                 type="number"
                 inputmode="numeric"
                 min="500"
-                max="1000000"
+                max="5000000"
                 step="100"
                 value="12000"
                 required

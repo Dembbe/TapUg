@@ -23,7 +23,7 @@ TapUG is a **student demo/prototype** of a mobile wallet interface. It is **not*
 ## What is included
 
 - Registration and login for multiple local demo users.
-- Simulated wallet balance updates: top-ups add demo money, payments deduct demo money.
+- Simulated wallet balance updates: top-ups add demo money, withdrawals deduct demo money, payments deduct demo money.
 - QR camera scanning on supported devices using `getUserMedia` + `BarcodeDetector`, with a `jsQR` fallback.
 - Manual selection of fictional demo merchant codes when camera access is unavailable.
 - Demo QR generation for a chosen merchant and amount, plus a proof QR shown after a completed demo payment.
@@ -46,6 +46,12 @@ TapUG is a **student demo/prototype** of a mobile wallet interface. It is **not*
 - The proof QR points back to the demo payment link with the merchant code, amount and transaction ID, so the same scanner can read it.
 - Demo payments use the submitted amount and selected fictional merchant; the success screen and transaction history show the real amount, merchant and transaction ID.
 - Payments larger than the demo wallet balance are rejected with an “Insufficient balance” message.
+
+## Withdrawals, top-ups and transfers
+
+- The wallet supports simulated **top-ups** (demo MTN MoMo or Airtel Money labels), **withdrawals** (demo MTN MoMo, Airtel Money or bank destination) and **transfers** to fictional demo recipients.
+- Withdrawals deduct demo money from the wallet balance; the amount is validated and a simulated transaction record is kept.
+- Withdraw destinations are demo-only (fictional numbers/bank labels). No real mobile-money or bank account is linked or collected.
 
 ## Run locally
 

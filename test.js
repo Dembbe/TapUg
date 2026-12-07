@@ -199,6 +199,79 @@ check("insufficient balance is reported for demo payments", async (base) => {
   assert.match(data.error, /Insufficient balance/);
 });
 
+check("demo withdrawals deduct from the wallet", async (base) => {
+  const topup = await request(base + "/api/wallet/topup", {
+    method: "POST",
+    body: { amount: 2000000, method: "mtn" },
+    headers: { "X-TapUG-CSRF": csrf() }
+  });
+  assert.equal(topup.status, 200);
+
+  const before = await request(base + "/api/me");
+  const beforeData = await before.json();
+  const response = await request(base + "/api/wallet/withdraw", {
+    method: "POST",
+    body: { method: "mtn", amount: 1000, destination: "0777000000" },
+    headers: { "X-TapUG-CSRF": csrf() }
+  });
+  assert.equal(response.status, 200);
+  const data = await response.json();
+  assert.equal(
+    data.account.user.balance,
+    beforeData.account.user.balance - 1000
+  );
+  assert.equal(data.transaction.dir, "out");
+  assert.equal(data.transaction.category, "withdraw");
+  assert.equal(data.transaction.method, "MTN MoMo");
+  assert.equal(data.transaction.amount, 1000);
+  assert.match(
+    data.message,
+    /UGX 1,000 simulated withdrawal via MTN MoMo completed\./
+  );
+});
+
+check("demo withdrawals can go to airtel or bank destinations", async (base) => {
+  const before = await request(base + "/api/me");
+  const beforeData = await before.json();
+  const response = await request(base + "/api/wallet/withdraw", {
+    method: "POST",
+    body: { method: "airtel", amount: 1000, destination: "0777000000" },
+    headers: { "X-TapUG-CSRF": csrf() }
+  });
+  assert.equal(response.status, 200);
+  const data = await response.json();
+  assert.equal(
+    data.account.user.balance,
+    beforeData.account.user.balance - 1000
+  );
+  assert.equal(data.transaction.method, "Airtel Money");
+
+  const bank = await request(base + "/api/wallet/withdraw", {
+    method: "POST",
+    body: { method: "bank", amount: 1000, destination: "DEM-BANK-001" },
+    headers: { "X-TapUG-CSRF": csrf() }
+  });
+  assert.equal(bank.status, 200);
+  const bankData = await bank.json();
+  assert.equal(bankData.transaction.method, "Bank");
+});
+
+check("demo withdrawals reject invalid methods and amounts", async (base) => {
+  const badMethod = await request(base + "/api/wallet/withdraw", {
+    method: "POST",
+    body: { method: "visa", amount: 1000 },
+    headers: { "X-TapUG-CSRF": csrf() }
+  });
+  assert.equal(badMethod.status, 400);
+
+  const badAmount = await request(base + "/api/wallet/withdraw", {
+    method: "POST",
+    body: { method: "mtn", amount: 100 },
+    headers: { "X-TapUG-CSRF": csrf() }
+  });
+  assert.equal(badAmount.status, 400);
+});
+
 check("transfers only accept fictional demo recipients", async (base) => {
   const response = await request(base + "/api/wallet/send", {
     method: "POST",

@@ -836,6 +836,52 @@ async function handleTopUp(req, res) {
   });
 }
 
+async function handleWithdraw(req, res) {
+  const session = requireUser(req);
+  const body = await readJson(req);
+
+  const methodKey = String(body.method || "").toLowerCase();
+  const method =
+    methodKey === "airtel"
+      ? "Airtel Money"
+      : methodKey === "bank"
+        ? "Bank"
+        : "MTN MoMo";
+
+  const amount = parseAmount(body.amount, 500, 1000000);
+
+  if (!["mtn", "airtel", "bank"].includes(methodKey)) {
+    throw badRequest(
+      "Choose a demo withdrawal method: MTN MoMo, Airtel Money or bank."
+    );
+  }
+  if (amount === null) {
+    throw badRequest("Enter an amount between UGX 500 and UGX 1,000,000.");
+  }
+  if (session.user.balance < amount) {
+    throw paymentRequired(
+      "Insufficient balance. Add money before trying again."
+    );
+  }
+
+  const entry = addTransaction(session.user, {
+    dir: "out",
+    title: "Withdrawal to " + method,
+    amount: amount,
+    method: method,
+    category: "withdraw",
+    reference: makeReference("WDR"),
+    note: "Simulated demo withdrawal"
+  });
+
+  sendJson(res, 200, {
+    account: accountFor(session.user),
+    transaction: entry,
+    message:
+      "UGX " + formatUGX(amount) + " simulated withdrawal via " + method + " completed."
+  });
+}
+
 async function handleSend(req, res) {
   const session = requireUser(req);
   const body = await readJson(req);
@@ -892,7 +938,7 @@ async function handleTapPayment(req, res) {
       (key) => MERCHANTS[key] === requestedMerchant
     ) || requestedMerchant;
   const merchant = MERCHANTS[merchantKey] || "Quality Supermarket (demo)";
-  const amount = parseAmount(body.amount, 500, 1000000);
+  const amount = parseAmount(body.amount, 500, 5000000);
 
   if (amount === null) {
     throw badRequest("The payment amount is not valid.");
@@ -1140,6 +1186,10 @@ async function handleApi(req, res, url) {
   }
   if (route === "POST /api/wallet/topup") {
     await handleTopUp(req, res);
+    return;
+  }
+  if (route === "POST /api/wallet/withdraw") {
+    await handleWithdraw(req, res);
     return;
   }
   if (route === "POST /api/wallet/send") {

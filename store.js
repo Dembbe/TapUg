@@ -461,6 +461,17 @@
       });
     }
 
+    async withdraw(payload) {
+      return this.request("/api/wallet/withdraw", {
+        method: "POST",
+        body: {
+          method: payload.method,
+          amount: payload.amount,
+          destination: payload.destination
+        }
+      });
+    }
+
     async bill(payload) {
       return this.request("/api/payments/bill", {
         method: "POST",
@@ -878,7 +889,7 @@
         ) || requestedMerchant;
       var merchant = MERCHANTS[merchantKey] || "Quality Supermarket (demo)";
 
-      if (!Number.isFinite(amount) || amount < 500 || amount > 1000000) {
+      if (!Number.isFinite(amount) || amount < 500 || amount > 5000000) {
         throw new StoreError("The payment amount is not valid.", 400);
       }
       if (user.balance < amount) {
@@ -995,6 +1006,48 @@
           " (" +
           demo.network +
           " demo)."
+      };
+    }
+
+    async withdraw(payload) {
+      await this.ensure();
+      var user = this.requireUser();
+      var amount = Math.round(Number(payload.amount));
+      var methodKey = String(payload.method || "").toLowerCase();
+      var method =
+        methodKey === "airtel" ? "Airtel Money" : methodKey === "bank" ? "Bank" : "MTN MoMo";
+
+      if (!["mtn", "airtel", "bank"].includes(methodKey)) {
+        throw new StoreError(
+          "Choose a demo withdrawal method: MTN MoMo, Airtel Money or bank.",
+          400
+        );
+      }
+      if (!Number.isFinite(amount) || amount < 500 || amount > 1000000) {
+        throw new StoreError("Enter an amount between UGX 500 and UGX 1,000,000.", 400);
+      }
+      if (user.balance < amount) {
+        throw new StoreError(
+          "Insufficient balance. Add money before trying again.",
+          402
+        );
+      }
+
+      var result = this.addTransaction(user, {
+        dir: "out",
+        title: "Withdrawal to " + method,
+        amount: amount,
+        method: method,
+        category: "withdraw",
+        reference: makeReference("WDR"),
+        note: "Simulated demo withdrawal"
+      });
+
+      return {
+        account: this.account(result.user),
+        transaction: result.entry,
+        message:
+          "UGX " + formatUGX(amount) + " simulated withdrawal via " + method + " completed."
       };
     }
 

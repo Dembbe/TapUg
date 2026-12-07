@@ -8,7 +8,7 @@
       "passwordHash": "scrypt:745c3114d8f85237419afec606dc15b6:e891fbb263c15f89f5bbc342bed12c123964d9314635554ce07a5ddc83937abf9bb7b78edd47ed25a9a613e9ebee19eb4aeb2a1aad86923f20a0dded30e0d976",
       "walletId": "TUG-0042-7781",
       "since": "Jan 2026",
-      "balance": 2139500,
+      "balance": 2189500,
       "createdAt": "2026-12-02T06:24:10.391Z",
       "acceptPayments": false
     },
@@ -511,6 +511,20 @@
       "category": "merchant",
       "note": "Contactless payment",
       "reason": ""
+    },
+    {
+      "id": "txn_K7ogoyJUPBIK",
+      "userId": "demo-paul",
+      "dir": "in",
+      "status": "completed",
+      "title": "Top-up from MTN MoMo",
+      "amount": 50000,
+      "date": "2026-12-07T08:47:05.050Z",
+      "method": "MTN MoMo",
+      "reference": "TOP-0184-9778",
+      "category": "topup",
+      "note": "",
+      "reason": ""
     }
   ],
   "sessions": {
@@ -533,6 +547,11 @@
       "userId": "demo-paul",
       "expiresAt": 1798878799554,
       "createdAt": 1796286799554
+    },
+    "a52dafdb3eefe14daec0a452008930019df71b5fe9c963a63e081130a3974733": {
+      "userId": "demo-paul",
+      "expiresAt": 1796676410196,
+      "createdAt": 1796633210196
     }
   }
 }

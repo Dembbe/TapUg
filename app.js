@@ -1048,6 +1048,45 @@
     });
   }
 
+  /* ---------- money: withdraw ---------- */
+  var withdrawForm = $("#withdraw-form");
+  if (withdrawForm) {
+    withdrawForm.addEventListener("submit", async function (event) {
+      event.preventDefault();
+      if (!currentUser) return;
+
+      var methodEl = withdrawForm.querySelector(
+        '[name="wd-method"]:checked'
+      );
+      var method = methodEl ? methodEl.value : "mtn";
+      var amount = Number($("#wd-amt") ? $("#wd-amt").value : 0);
+      var destination = String(
+        (withdrawForm.querySelector('[name="destination"]') || {}).value || ""
+      ).trim();
+
+      setBusy(withdrawForm, true);
+      try {
+        var result = await store.withdraw({
+          method: method,
+          amount: amount,
+          destination: destination
+        });
+        renderAccount(result.account);
+        withdrawForm.reset();
+        closeToggle("m-wd");
+        openResult({
+          title: "Withdrawal sent",
+          message: result.message,
+          transaction: result.transaction
+        });
+      } catch (error) {
+        reportError(error);
+      } finally {
+        setBusy(withdrawForm, false);
+      }
+    });
+  }
+
   /* ---------- money: send ---------- */
   var sendForm = $("#send-form");
   if (sendForm) {
