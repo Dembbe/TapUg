@@ -49,7 +49,8 @@ TapUG is a **student demo/prototype** of a mobile wallet interface. It is **not*
 
 ## Withdrawals, top-ups and transfers
 
-- The wallet supports simulated **top-ups** (demo MTN MoMo or Airtel Money labels), **withdrawals** (demo MTN MoMo, Airtel Money or bank destination) and **transfers** to fictional demo recipients.
+- The wallet supports simulated **top-ups** (demo MTN MoMo, Airtel Money or bank card labels), **withdrawals** (demo MTN MoMo, Airtel Money or bank destination) and **transfers** to fictional demo recipients.
+- Bank cards can be used as a demo funding source and for demo QR payments via the **Bank Card (demo)** option; the amount is simulated and no real card is collected or charged.
 - Withdrawals deduct demo money from the wallet balance; the amount is validated and a simulated transaction record is kept.
 - Withdraw destinations are demo-only (fictional numbers/bank labels). No real mobile-money or bank account is linked or collected.
 

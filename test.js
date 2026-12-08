@@ -14,6 +14,7 @@ delete process.env.TAPUG_REQUIRE_HTTPS;
 delete process.env.TAPUG_SECURE_COOKIES;
 
 const app = require("./server");
+const TapUGValidate = require("./validation");
 app.loadDatabase();
 
 const server = http.createServer(app.createHandler());
@@ -270,6 +271,48 @@ check("demo withdrawals reject invalid methods and amounts", async (base) => {
     headers: { "X-TapUG-CSRF": csrf() }
   });
   assert.equal(badAmount.status, 400);
+});
+
+check("demo bank card top-ups add simulated money", async (base) => {
+  const response = await request(base + "/api/wallet/topup", {
+    method: "POST",
+    body: { amount: 5000, method: "bank" },
+    headers: { "X-TapUG-CSRF": csrf() }
+  });
+  assert.equal(response.status, 200);
+  const data = await response.json();
+  assert.match(data.transaction.title, /Top-up from Bank Card/);
+});
+
+check("demo card validation accepts valid cards and rejects bad input", async (base) => {
+  assert.equal(TapUGValidate.luhnValid("4242 4242 4242 4242"), true);
+  assert.equal(TapUGValidate.luhnValid("4242 4242 4242 4241"), false);
+  assert.equal(TapUGValidate.luhnValid("1234567890123456"), false);
+  assert.equal(TapUGValidate.luhnValid("1234"), false);
+  assert.equal(TapUGValidate.detectBrand("4242 4242 4242 4242"), "Visa");
+  assert.equal(TapUGValidate.detectBrand("5555 5555 5555 4444"), "Mastercard");
+  assert.equal(TapUGValidate.expiryValid("12/28"), true);
+  assert.equal(TapUGValidate.expiryValid("13/28"), false);
+  assert.equal(TapUGValidate.expiryValid("12/20"), false);
+});
+
+check("demo QR payments can be paid with a bank card", async (base) => {
+  const before = await request(base + "/api/me");
+  const beforeData = await before.json();
+  const response = await request(base + "/api/payments/qr", {
+    method: "POST",
+    body: { code: "TUG-QSM-7731", amount: 1000, method: "bank" },
+    headers: { "X-TapUG-CSRF": csrf() }
+  });
+  assert.equal(response.status, 200);
+  const data = await response.json();
+  assert.equal(
+    data.account.user.balance,
+    beforeData.account.user.balance - 1000
+  );
+  assert.equal(data.transaction.method, "Bank Card (demo)");
+  assert.equal(data.merchant, "Quality Supermarket");
+  assert.match(data.message, /UGX 1,000 paid to Quality Supermarket\./);
 });
 
 check("transfers only accept fictional demo recipients", async (base) => {

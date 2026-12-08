@@ -809,7 +809,9 @@
       var method =
         String(payload.method || "").toLowerCase() === "airtel"
           ? "Airtel Money"
-          : "MTN MoMo";
+          : String(payload.method || "").toLowerCase() === "bank"
+            ? "Bank Card (demo)"
+            : "MTN MoMo";
 
       var result = this.addTransaction(user, {
         dir: "in",
@@ -857,7 +859,9 @@
           ? "Airtel Money"
           : String(payload.from || "").toLowerCase() === "mtn"
             ? "MTN MoMo"
-            : "Wallet";
+            : String(payload.from || "").toLowerCase() === "bank"
+              ? "Bank Card (demo)"
+              : "Wallet";
 
       var result = this.addTransaction(user, {
         dir: "out",
@@ -1078,7 +1082,14 @@
       }
 
       var merchantName = MERCHANTS[code];
-      var methodLabel = method === "mtn" ? "MTN MoMo" : method === "airtel" ? "Airtel Money" : "Wallet";
+      var methodLabel =
+        method === "mtn"
+          ? "MTN MoMo"
+          : method === "airtel"
+            ? "Airtel Money"
+            : method === "bank"
+              ? "Bank Card (demo)"
+              : "Wallet";
 
       var result = this.addTransaction(user, {
         dir: "out",

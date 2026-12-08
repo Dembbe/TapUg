@@ -21,6 +21,7 @@
     <title>TapUG — Demo Wallet Prototype</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <script src="boot.js"></script>
+    <script src="validation.js"></script>
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
@@ -896,17 +897,17 @@
                     </div>
                     <span class="status">Demo</span>
                   </div>
-                  <div class="list-row">
+                  <div class="list-row" data-linked-row="cards-banks">
                     <div class="row-ic">
                       <span class="tile tile-slate"
                         ><svg class="ic"><use href="#i-card" /></svg
                       ></span>
                       <div>
                         <strong>Cards and banks</strong>
-                        <p>Not supported in this demo</p>
+                        <p data-linked-summary>Not supported in this demo</p>
                       </div>
                     </div>
-                    <span class="status">Not collected</span>
+                    <span class="status" data-linked-status>Not collected</span>
                   </div>
                 </section>
 
@@ -1679,6 +1680,11 @@
                   >Airtel label</span
                 ></label
               >
+              <label class="pill"
+                ><input type="radio" name="fund" value="bank" /><span
+                  >Bank card (demo)</span
+                ></label
+              >
             </div>
           </div>
           <div class="field">
@@ -1780,6 +1786,120 @@
           </div>
           <button class="btn btn-primary btn-block" type="submit">
             Withdraw
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Linked cards & banks -->
+    <input type="checkbox" id="m-linked" class="m-toggle" />
+    <div class="modal">
+      <label for="m-linked" class="modal-bg" aria-label="Close"></label>
+      <div class="sheet">
+        <div class="sheet-head">
+          <h2>Linked cards & banks</h2>
+          <label for="m-linked" class="close" aria-label="Close"
+            ><svg class="ic ic-sm"><use href="#i-x" /></svg
+          ></label>
+        </div>
+        <div class="demo-strip" role="note">
+          <strong>Demo only.</strong>
+          <span>
+            Card numbers and CVV never leave this device; only the last
+            digits are kept. Bank accounts are fictional demo entries.
+          </span>
+        </div>
+        <p>
+          Status: <strong data-linked-count>N/A</strong>
+        </p>
+        <h3 class="linked-heading">Cards</h3>
+        <div id="linked-cards-list"></div>
+        <button class="btn btn-ghost btn-block" id="linked-add-card-btn" type="button">
+          Add card
+        </button>
+        <h3 class="linked-heading">Bank accounts</h3>
+        <div id="linked-banks-list"></div>
+        <button class="btn btn-ghost btn-block" id="linked-add-bank-btn" type="button">
+          Add bank account
+        </button>
+      </div>
+    </div>
+
+    <!-- Add linked card -->
+    <input type="checkbox" id="m-addcard" class="m-toggle" />
+    <div class="modal">
+      <label for="m-addcard" class="modal-bg" aria-label="Close"></label>
+      <div class="sheet">
+        <div class="sheet-head">
+          <h2>Add card</h2>
+          <label for="m-addcard" class="close" aria-label="Close"
+            ><svg class="ic ic-sm"><use href="#i-x" /></svg
+          ></label>
+        </div>
+        <form id="addcard-form" action="#confirm" method="get">
+          <div class="field">
+            <label for="ca-holder">Cardholder name</label>
+            <input class="input" id="ca-holder" name="holder" type="text" autocomplete="cc-name" required />
+            <span class="hint">Demo name only.</span>
+          </div>
+          <div class="field">
+            <label for="ca-number">Card number</label>
+            <input class="input" id="ca-number" name="number" type="text" inputmode="numeric" autocomplete="cc-number" placeholder="4242 4242 4242 4242" required />
+            <span class="hint">Use a demo card such as 4242 4242 4242 4242. Only the last digits are kept.</span>
+          </div>
+          <div class="field">
+            <label for="ca-expiry">Expiry (MM/YY)</label>
+            <input class="input" id="ca-expiry" name="expiry" type="text" inputmode="numeric" placeholder="12/28" required />
+            <span class="hint">Demo expiry in MM/YY format.</span>
+          </div>
+          <div class="field">
+            <label for="ca-cvv">CVV</label>
+            <input class="input" id="ca-cvv" name="cvv" type="password" inputmode="numeric" autocomplete="cc-csc" placeholder="123" required />
+            <span class="hint">Demo CVV. Never stored.</span>
+          </div>
+          <button class="btn btn-primary btn-block" type="submit">
+            Add card
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Add linked bank account -->
+    <input type="checkbox" id="m-addbank" class="m-toggle" />
+    <div class="modal">
+      <label for="m-addbank" class="modal-bg" aria-label="Close"></label>
+      <div class="sheet">
+        <div class="sheet-head">
+          <h2>Add bank account</h2>
+          <label for="m-addbank" class="close" aria-label="Close"
+            ><svg class="ic ic-sm"><use href="#i-x" /></svg
+          ></label>
+        </div>
+        <form id="addbank-form" action="#confirm" method="get">
+          <div class="field">
+            <label for="ab-bank">Bank</label>
+            <select class="input" id="ab-bank" name="bank" required>
+              <option value="">Choose a demo bank…</option>
+              <option value="Bank of Uganda">Bank of Uganda (demo)</option>
+              <option value="Commercial Bank of Uganda">Commercial Bank of Uganda (demo)</option>
+              <option value="Equity Bank Uganda">Equity Bank Uganda (demo)</option>
+              <option value="KCB Bank Uganda">KCB Bank Uganda (demo)</option>
+              <option value="Stanbic Bank Uganda">Stanbic Bank Uganda (demo)</option>
+            </select>
+            <span class="hint">Fictional demo bank list.</span>
+          </div>
+          <div class="field">
+            <label for="ab-holder">Account holder</label>
+            <input class="input" id="ab-holder" name="holder" type="text" required />
+            <span class="hint">Demo name only.</span>
+          </div>
+          <div class="field">
+            <label for="ab-acct">Account number</label>
+            <input class="input" id="ab-acct" name="acct" type="text" inputmode="numeric" pattern="[0-9]{8,}" required />
+            <span class="hint">Demo account number.</span>
+          </div>
+          <button class="btn btn-primary btn-block" type="submit">
+            Add bank account
           </button>
         </form>
       </div>
@@ -2012,6 +2132,11 @@
               <label class="pill"
                 ><input type="radio" name="from" value="airtel" /><span
                   >Airtel label</span
+                ></label
+              >
+              <label class="pill"
+                ><input type="radio" name="from" value="bank" /><span
+                  >Bank card (demo)</span
                 ></label
               >
             </div>
@@ -2829,6 +2954,10 @@
           <label class="pill">
             <input type="radio" name="pay-method" value="airtel" />
             <span>Airtel Money</span>
+          </label>
+          <label class="pill">
+            <input type="radio" name="pay-method" value="bank" />
+            <span>Bank card (demo)</span>
           </label>
         </div>
         <p id="pay-balance-hint" class="hint" style="margin-top:14px"></p>

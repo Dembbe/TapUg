@@ -513,6 +513,230 @@
     if (input) input.checked = false;
   }
 
+  /* ---------- linked cards & banks (demo) ---------- */
+  var linkedCards = [];
+  var linkedBanks = [];
+  var defaultCardId = null;
+  var defaultBankId = null;
+
+  var linkedModal = document.querySelector("#m-linked");
+  var linkedCount = document.querySelector("[data-linked-count]");
+  var linkedCardsList = document.querySelector("#linked-cards-list");
+  var linkedBanksList = document.querySelector("#linked-banks-list");
+  var addCardForm = document.querySelector("#addcard-form");
+  var addBankForm = document.querySelector("#addbank-form");
+  var linkedAddCardBtn = document.querySelector("#linked-add-card-btn");
+  var linkedAddBankBtn = document.querySelector("#linked-add-bank-btn");
+  var linkedRow = document.querySelector('[data-linked-row="cards-banks"]');
+
+  function openModalById(id) {
+    var input = document.getElementById(id);
+    if (input) input.checked = true;
+  }
+
+  function closeModalById(id) {
+    var input = document.getElementById(id);
+    if (input) input.checked = false;
+  }
+
+  function refreshLinkedStatus() {
+    var total = linkedCards.length + linkedBanks.length;
+    var label = total === 0 ? "None linked" : total + " linked";
+    if (linkedCount) linkedCount.textContent = label;
+    var statusEl = document.querySelector('[data-linked-status]');
+    if (statusEl) statusEl.textContent = label;
+    var summaryEl = document.querySelector('[data-linked-summary]');
+    if (summaryEl) {
+      summaryEl.textContent = total === 0 ? "No cards or banks linked." : total + " linked.";
+    }
+  }
+
+  function renderLinkedLists() {
+    if (linkedCardsList) {
+      var cardsHtml = "";
+      linkedCards.forEach(function (card) {
+        cardsHtml +=
+          '<div class="list-row">' +
+          '<div class="row-ic"><span class="tile">' + (card.brand || "Card") + "</span>" +
+          '<div><strong>' + (card.brand || "Card") + " •••• " + card.last4 + "</strong>" +
+          '<p>Holder: ' + (card.holder || "—") + " · Expires " + (card.expiry || "—") + "</p>" +
+          "</div></div>" +
+          '<span class="status">' + (defaultCardId === card.id ? "Default" : "Linked") + "</span>" +
+          '<div class="btn-row"><button type="button" class="btn btn-ghost btn-sm" data-linked-card-action="' + card.id + '" data-linked-action="default">Set default</button>' +
+          '<button type="button" class="btn btn-ghost btn-sm" data-linked-card-action="' + card.id + '" data-linked-action="remove">Remove</button></div>' +
+          "</div>";
+      });
+      linkedCardsList.innerHTML = cardsHtml;
+    }
+
+    if (linkedBanksList) {
+      var banksHtml = "";
+      linkedBanks.forEach(function (bank) {
+        banksHtml +=
+          '<div class="list-row">' +
+          '<div class="row-ic"><span class="tile">' + (bank.bank || "Bank") + "</span>" +
+          '<div><strong>' + (bank.bank || "Bank") + " •••• " + bank.last4 + "</strong>" +
+          '<p>Holder: ' + (bank.holder || "—") + "</p>" +
+          "</div></div>" +
+          '<span class="status">' + (defaultBankId === bank.id ? "Default" : "Linked") + "</span>" +
+          '<div class="btn-row"><button type="button" class="btn btn-ghost btn-sm" data-linked-bank-action="' + bank.id + '" data-linked-action="remove">Remove</button></div>' +
+          "</div>";
+      });
+      linkedBanksList.innerHTML = banksHtml;
+    }
+
+    refreshLinkedStatus();
+  }
+
+  function openLinkedModal() {
+    openModalById("m-linked");
+  }
+
+  function closeLinkedModal() {
+    closeModalById("m-linked");
+  }
+
+  if (linkedCardsList) {
+    linkedCardsList.addEventListener("click", function (event) {
+      var target = event.target;
+      if (!target || !target.getAttribute) return;
+      var action = target.getAttribute("data-linked-action");
+      var id = target.getAttribute("data-linked-card-action");
+      if (!id) return;
+      if (action === "remove") {
+        linkedCards = linkedCards.filter(function (card) { return card.id !== id; });
+        if (defaultCardId === id) defaultCardId = null;
+        renderLinkedLists();
+      } else if (action === "default") {
+        defaultCardId = id;
+        renderLinkedLists();
+      }
+    });
+  }
+
+  if (linkedBanksList) {
+    linkedBanksList.addEventListener("click", function (event) {
+      var target = event.target;
+      if (!target || !target.getAttribute) return;
+      var action = target.getAttribute("data-linked-action");
+      var id = target.getAttribute("data-linked-bank-action");
+      if (!id) return;
+      if (action === "remove") {
+        linkedBanks = linkedBanks.filter(function (bank) { return bank.id !== id; });
+        if (defaultBankId === id) defaultBankId = null;
+        renderLinkedLists();
+      }
+    });
+  }
+
+  function submitAddCard(event) {
+    if (event) event.preventDefault();
+    if (!addCardForm) return;
+    var holderEl = addCardForm.querySelector("#ca-holder");
+    var numberEl = addCardForm.querySelector("#ca-number");
+    var expiryEl = addCardForm.querySelector("#ca-expiry");
+    var cvvEl = addCardForm.querySelector("#ca-cvv");
+    var holder = holderEl ? holderEl.value.trim() : "";
+    var number = numberEl ? numberEl.value.trim() : "";
+    var expiry = expiryEl ? expiryEl.value.trim() : "";
+    var cvv = cvvEl ? cvvEl.value : "";
+
+    if (!holder) {
+      reportError(new Error("Enter the cardholder name."));
+      return;
+    }
+    if (!TapUGValidate.luhnValid(number)) {
+      reportError(new Error("Enter a valid demo card number."));
+      return;
+    }
+    if (!TapUGValidate.expiryValid(expiry)) {
+      reportError(new Error("Enter a valid future expiry date (MM/YY)."));
+      return;
+    }
+    if (!/^\d{3,4}$/.test(String(cvv))) {
+      reportError(new Error("Enter a valid demo CVV."));
+      return;
+    }
+
+    var brand = TapUGValidate.detectBrand(number);
+    var digitsOnly = TapUGValidate.digits(number);
+    linkedCards.push({
+      id: "card_" + Date.now().toString(36) + "_" + Math.floor(Math.random() * 1000000).toString(36),
+      kind: "card",
+      brand: brand,
+      last4: digitsOnly.slice(-4),
+      holder: holder,
+      expiry: expiry
+    });
+    if (!defaultCardId) defaultCardId = linkedCards[linkedCards.length - 1].id;
+    if (addCardForm) addCardForm.reset();
+    closeModalById("m-addcard");
+    closeModalById("m-linked");
+    renderLinkedLists();
+    showToast("Card linked (demo). Only the last digits are kept.");
+  }
+
+  function submitAddBank(event) {
+    if (event) event.preventDefault();
+    if (!addBankForm) return;
+    var bankEl = addBankForm.querySelector("#ab-bank");
+    var holderEl = addBankForm.querySelector("#ab-holder");
+    var acctEl = addBankForm.querySelector("#ab-acct");
+    var bank = bankEl ? bankEl.value : "";
+    var holder = holderEl ? holderEl.value.trim() : "";
+    var acct = acctEl ? acctEl.value.trim() : "";
+
+    if (!bank) {
+      reportError(new Error("Choose a demo bank."));
+      return;
+    }
+    if (!holder) {
+      reportError(new Error("Enter the account holder name."));
+      return;
+    }
+    if (TapUGValidate.digits(acct).length < 8) {
+      reportError(new Error("Enter a valid demo account number."));
+      return;
+    }
+
+    var id = "bank_" + Date.now().toString(36) + "_" + Math.floor(Math.random() * 1000000).toString(36);
+    linkedBanks.push({
+      id: id,
+      kind: "bank",
+      bank: bank,
+      holder: holder,
+      last4: TapUGValidate.digits(acct).slice(-4)
+    });
+    if (!defaultBankId) defaultBankId = id;
+    if (addBankForm) addBankForm.reset();
+    closeModalById("m-addbank");
+    closeModalById("m-linked");
+    renderLinkedLists();
+    showToast("Bank account linked (demo).");
+  }
+
+  if (addCardForm) addCardForm.addEventListener("submit", submitAddCard);
+  if (addBankForm) addBankForm.addEventListener("submit", submitAddBank);
+  if (linkedAddCardBtn) {
+    linkedAddCardBtn.addEventListener("click", function () {
+      closeModalById("m-linked");
+      openModalById("m-addcard");
+    });
+  }
+  if (linkedAddBankBtn) {
+    linkedAddBankBtn.addEventListener("click", function () {
+      closeModalById("m-linked");
+      openModalById("m-addbank");
+    });
+  }
+  if (linkedRow) {
+    linkedRow.addEventListener("click", function () {
+      openLinkedModal();
+    });
+  }
+
+  renderLinkedLists();
+
   /* ---------- toast ---------- */
   function showToast(message) {
     if (!toastEl || !toastText) return;

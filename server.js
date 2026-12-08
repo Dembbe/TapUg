@@ -815,10 +815,13 @@ async function handleTopUp(req, res) {
     );
   }
 
+  const methodKey = String(body.method || "").toLowerCase();
   const method =
-    String(body.method || "").toLowerCase() === "airtel"
+    methodKey === "airtel"
       ? "Airtel Money"
-      : "MTN MoMo";
+      : methodKey === "bank"
+        ? "Bank Card (demo)"
+        : "MTN MoMo";
 
   const entry = addTransaction(session.user, {
     dir: "in",
@@ -902,12 +905,15 @@ async function handleSend(req, res) {
     );
   }
 
+  const methodKey = String(body.from || "").toLowerCase();
   const method =
-    String(body.from || "").toLowerCase() === "airtel"
+    methodKey === "airtel"
       ? "Airtel Money"
-      : String(body.from || "").toLowerCase() === "mtn"
+      : methodKey === "mtn"
         ? "MTN MoMo"
-        : "Wallet";
+        : methodKey === "bank"
+          ? "Bank Card (demo)"
+          : "Wallet";
 
   const entry = addTransaction(session.user, {
     dir: "out",
@@ -1080,7 +1086,9 @@ async function handleQrPayment(req, res) {
       ? "MTN MoMo"
       : method === "airtel"
         ? "Airtel Money"
-        : "Wallet";
+        : method === "bank"
+          ? "Bank Card (demo)"
+          : "Wallet";
 
   const entry = addTransaction(session.user, {
     dir: "out",
