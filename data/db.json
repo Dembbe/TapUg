@@ -8,7 +8,7 @@
       "passwordHash": "scrypt:745c3114d8f85237419afec606dc15b6:e891fbb263c15f89f5bbc342bed12c123964d9314635554ce07a5ddc83937abf9bb7b78edd47ed25a9a613e9ebee19eb4aeb2a1aad86923f20a0dded30e0d976",
       "walletId": "TUG-0042-7781",
       "since": "Jan 2026",
-      "balance": 2189500,
+      "balance": 2199500,
       "createdAt": "2026-12-02T06:24:10.391Z",
       "acceptPayments": false
     },
@@ -525,6 +525,20 @@
       "category": "topup",
       "note": "",
       "reason": ""
+    },
+    {
+      "id": "txn_tNu0KjffTpvs",
+      "userId": "demo-paul",
+      "dir": "in",
+      "status": "completed",
+      "title": "Top-up from Bank Card (demo)",
+      "amount": 10000,
+      "date": "2026-12-08T07:30:10.424Z",
+      "method": "Bank Card (demo)",
+      "reference": "TOP-4823-7094",
+      "category": "topup",
+      "note": "",
+      "reason": ""
     }
   ],
   "sessions": {
@@ -548,10 +562,10 @@
       "expiresAt": 1798878799554,
       "createdAt": 1796286799554
     },
-    "a52dafdb3eefe14daec0a452008930019df71b5fe9c963a63e081130a3974733": {
+    "749e1c7af8ff5bfc0ee9a74ef18a0ae26eff91de0a5d0d44d721a26d4cf8bde1": {
       "userId": "demo-paul",
-      "expiresAt": 1796676410196,
-      "createdAt": 1796633210196
+      "expiresAt": 1796757482261,
+      "createdAt": 1796714282261
     }
   }
 }

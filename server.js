@@ -18,6 +18,7 @@ const fsp = require("node:fs/promises");
 const path = require("node:path");
 const os = require("node:os");
 const crypto = require("node:crypto");
+const { WebSocketServer } = require("ws");
 
 const ROOT = __dirname;
 const DATA_DIR = process.env.TAPUG_DATA_DIR
@@ -60,12 +61,26 @@ const RATE_LIMITS = {
   "POST /api/me/password": { windowMs: 60 * 60 * 1000, max: 8 },
   "POST /api/wallet/topup": { windowMs: 60 * 60 * 1000, max: 30 },
   "POST /api/wallet/send": { windowMs: 60 * 60 * 1000, max: 30 },
+  "POST /api/transfers": { windowMs: 60 * 60 * 1000, max: 10 },
   "POST /api/payments/tap": { windowMs: 60 * 60 * 1000, max: 30 },
   "POST /api/payments/bill": { windowMs: 60 * 60 * 1000, max: 30 },
   "POST /api/payments/airtime": { windowMs: 60 * 60 * 1000, max: 30 },
   "POST /api/payments/qr": { windowMs: 60 * 60 * 1000, max: 30 }
 };
 const rateBuckets = new Map();
+
+let wss = null;
+
+function broadcastToUser(userId, event) {
+  if (!wss) return;
+  wss.clients.forEach((client) => {
+    if (client.userId === userId) {
+      try {
+        client.send(JSON.stringify(event));
+      } catch (error) {}
+    }
+  });
+}
 
 const SESSION_TTL_REMEMBER = 30 * 24 * 60 * 60 * 1000; // 30 days
 const SESSION_TTL_DEFAULT = 12 * 60 * 60 * 1000; // 12 hours
@@ -210,10 +225,24 @@ function verifyPassword(password, stored) {
   }
 }
 
+function verifyPin(user, pin) {
+  if (!user.pinHash) {
+    return {
+      ok: false,
+      error:
+        "Set a payment PIN from Security first, then send money to another person."
+    };
+  }
+  if (!verifyPassword(pin, user.pinHash)) {
+    return { ok: false, error: "That is not your payment PIN." };
+  }
+  return { ok: true };
+}
+
 /* ------------------------------------------------------------------ *
  * Database
  * ------------------------------------------------------------------ */
-let db = { users: [], transactions: [], sessions: {} };
+let db = { users: [], transactions: [], sessions: {}, idempotency: {} };
 
 function transaction(userId, data) {
   return {
@@ -303,6 +332,7 @@ function seedDatabase() {
     walletId: "TUG-0042-7781",
     since: "Jan 2026",
     balance: 184500,
+    pinHash: hashPassword("1234"),
     merchantCode: "TUG-004277",
     acceptPayments: true,
     createdAt: new Date().toISOString()
@@ -310,7 +340,8 @@ function seedDatabase() {
   db = {
     users: [demo],
     transactions: sampleTransactions(demo.id, Date.now()),
-    sessions: {}
+    sessions: {},
+    idempotency: {}
   };
 }
 
@@ -327,6 +358,10 @@ function loadDatabase() {
         sessions:
           parsed.sessions && typeof parsed.sessions === "object"
             ? parsed.sessions
+            : {},
+        idempotency:
+          parsed.idempotency && typeof parsed.idempotency === "object"
+            ? parsed.idempotency
             : {}
       };
 
@@ -342,6 +377,7 @@ function loadDatabase() {
         if (!user.merchantCode && user.acceptPayments) {
           user.merchantCode = generateUniqueMerchantCode();
         }
+        if (!user.pinHash) user.pinHash = hashPassword("1234");
       });
       return;
     }
@@ -464,6 +500,7 @@ function setSessionCookies(req, res, token, remember) {
   res.setHeader("Set-Cookie", [
     "tapug_sid=" + token + "; HttpOnly; " + attributes,
     "tapug_hint=1; " + attributes,
+    "tapug_wss=" + token + "; SameSite=Lax; Path=/" + (isSecureRequest(req) ? "; Secure" : ""),
     CSRF_COOKIE + "=" + csrfToken + "; " + attributes
   ]);
 }
@@ -473,6 +510,7 @@ function clearSessionCookies(res) {
   res.setHeader("Set-Cookie", [
     "tapug_sid=; HttpOnly; " + base,
     "tapug_hint=; " + base,
+    "tapug_wss=; SameSite=Lax; Path=/; Max-Age=0",
     CSRF_COOKIE + "=; " + base
   ]);
 }
@@ -576,6 +614,44 @@ function findUserByIdentity(identity) {
       String(user.email).toLowerCase() === raw ||
       (phone && normalizePhone(user.phone) === phone)
   );
+}
+
+function findUserByPhoneOrName(identity) {
+  const raw = String(identity || "").trim().toLowerCase();
+  const phone = normalizePhone(raw);
+  if (!raw) return null;
+  const byPhone = db.users.find(
+    (user) => normalizePhone(user.phone) === phone
+  );
+  if (byPhone) return byPhone;
+  const byName = db.users.find(
+    (user) =>
+      String(user.name || "").trim().toLowerCase() === raw ||
+      String(user.name || "")
+        .trim()
+        .toLowerCase()
+        .startsWith(raw)
+  );
+  if (byName) return byName;
+  return null;
+}
+
+function findIdempotentReplay(key, userId) {
+  const record = db.idempotency ? db.idempotency[key] : null;
+  if (!record || record.userId !== userId) return null;
+  if (record.status !== "completed") return null;
+  const entry = db.transactions.find((item) => item.id === record.transactionId);
+  return entry || null;
+}
+
+function storeIdempotency(key, userId, transactionId, status) {
+  if (!key) return;
+  db.idempotency[key] = {
+    userId: userId,
+    status: status || "completed",
+    transactionId: transactionId || null,
+    createdAt: new Date().toISOString()
+  };
 }
 
 function addDemoHistory(user) {
@@ -742,6 +818,19 @@ function handleMe(req, res) {
   sendJson(res, 200, { account: accountFor(session.user) });
 }
 
+async function handleUsers(req, res) {
+  const session = requireUser(req);
+  const users = db.users
+    .filter((user) => user.id !== session.user.id)
+    .map((user) => ({
+      id: user.id,
+      name: user.name,
+      phone: user.phone,
+      walletId: user.walletId
+    }));
+  sendJson(res, 200, { users: users });
+}
+
 async function handleProfileUpdate(req, res) {
   const session = requireUser(req);
   const body = await readJson(req);
@@ -798,6 +887,18 @@ async function handlePasswordChange(req, res) {
   }
 
   session.user.passwordHash = hashPassword(next);
+  saveDatabase();
+  sendJson(res, 200, { ok: true });
+}
+
+async function handlePin(req, res) {
+  const session = requireUser(req);
+  const body = await readJson(req);
+  const pin = String(body.pin || "");
+  if (!/^\d{4,8}$/.test(pin)) {
+    throw badRequest("Enter a valid 4 to 8 digit payment PIN.");
+  }
+  session.user.pinHash = hashPassword(pin);
   saveDatabase();
   sendJson(res, 200, { ok: true });
 }
@@ -931,6 +1032,112 @@ async function handleSend(req, res) {
     transaction: entry,
     message:
       "UGX " + formatUGX(amount) + " sent to " + recipient + "."
+  });
+}
+
+async function handleTransfer(req, res) {
+  const session = requireUser(req);
+  const body = await readJson(req);
+  const idempotencyKey = String(
+    req.headers["idempotency-key"] || body.idempotencyKey || ""
+  ).trim();
+
+  if (idempotencyKey) {
+    const replay = findIdempotentReplay(idempotencyKey, session.user.id);
+    if (replay) {
+      sendJson(res, 200, {
+        account: accountFor(session.user),
+        transaction: replay,
+        transfer: replay,
+        idempotent: true,
+        message:
+          "UGX " +
+          formatUGX(replay.amount) +
+          " transfer was already completed. No money was sent twice."
+      });
+      return;
+    }
+  }
+
+  const pinCheck = verifyPin(session.user, body.pin);
+  if (!pinCheck.ok) {
+    throw badRequest(pinCheck.error);
+  }
+
+  const recipient = findUserByPhoneOrName(body.recipient);
+  if (!recipient) {
+    throw badRequest(
+      "We could not find that phone number or username. Ask the person to sign in on their own device first."
+    );
+  }
+  if (recipient.id === session.user.id) {
+    throw badRequest("You cannot send money to your own account.");
+  }
+
+  const amount = parseAmount(body.amount, 500, 5000000);
+  if (amount === null) {
+    throw badRequest("Enter an amount between UGX 500 and UGX 5,000,000.");
+  }
+  if (session.user.balance < amount) {
+    throw paymentRequired("Insufficient balance. Add money before trying again.");
+  }
+
+  const debitEntry = transaction(session.user.id, {
+    dir: "out",
+    title: "Sent to " + recipient.name,
+    amount: amount,
+    method: "Wallet",
+    category: "transfer",
+    reference: makeReference("P2P"),
+    note: "P2P transfer to " + recipient.phone
+  });
+  const creditEntry = transaction(recipient.id, {
+    dir: "in",
+    title: "Received from " + session.user.name,
+    amount: amount,
+    method: "Wallet",
+    category: "transfer",
+    reference: makeReference("P2P"),
+    note: "P2P transfer from " + session.user.phone
+  });
+
+  /* Both sides are updated synchronously in one pass so the debit and the
+   * credit are applied together and cannot be observed half-applied. */
+  session.user.balance -= amount;
+  recipient.balance += amount;
+  db.transactions.push(debitEntry, creditEntry);
+  saveDatabase();
+
+  storeIdempotency(idempotencyKey, session.user.id, debitEntry.id);
+
+  const event = {
+    type: "transfer",
+    transferId: debitEntry.id,
+    direction: "out",
+    from: {
+      id: session.user.id,
+      name: session.user.name,
+      phone: session.user.phone
+    },
+    to: {
+      id: recipient.id,
+      name: recipient.name,
+      phone: recipient.phone
+    },
+    amount: amount,
+    reference: debitEntry.reference,
+    note: "P2P transfer to " + recipient.phone,
+    createdAt: debitEntry.date
+  };
+  broadcastToUser(recipient.id, event);
+
+  sendJson(res, 200, {
+    account: accountFor(session.user),
+    transaction: debitEntry,
+    transfer: event,
+    recipient: publicUser(recipient),
+    message:
+      "UGX " + formatUGX(amount) + " sent to " + recipient.name + "."
   });
 }
 
@@ -1184,12 +1391,25 @@ async function handleApi(req, res, url) {
     handleMe(req, res);
     return;
   }
+  if (req.method === "GET" && url.pathname === "/api/users") {
+    await handleUsers(req, res);
+    return;
+  }
+  if (req.method === "GET" && url.pathname === "/api/ws/token") {
+    const session = requireUser(req);
+    sendJson(res, 200, { token: session.token });
+    return;
+  }
   if (route === "PATCH /api/me") {
     await handleProfileUpdate(req, res);
     return;
   }
   if (route === "POST /api/me/password") {
     await handlePasswordChange(req, res);
+    return;
+  }
+  if (route === "POST /api/me/pin") {
+    await handlePin(req, res);
     return;
   }
   if (route === "POST /api/wallet/topup") {
@@ -1202,6 +1422,10 @@ async function handleApi(req, res, url) {
   }
   if (route === "POST /api/wallet/send") {
     await handleSend(req, res);
+    return;
+  }
+  if (route === "POST /api/transfers") {
+    await handleTransfer(req, res);
     return;
   }
   if (route === "POST /api/payments/tap") {
@@ -1420,6 +1644,47 @@ function startServer() {
   } else {
     server = http.createServer(handler);
   }
+
+  wss = new WebSocketServer({ noServer: true });
+
+  server.on("upgrade", (req, socket, head) => {
+    let pathname = "/api/ws";
+    try {
+      pathname = new URL(req.url || "/", "http://localhost").pathname;
+    } catch (error) {
+      pathname = "/api/ws";
+    }
+    if (pathname !== "/api/ws") {
+      socket.destroy();
+      return;
+    }
+    const parsed = new URL(req.url || "/", "http://localhost");
+    const token =
+      parsed.searchParams.get("token") ||
+      parseCookies(req.headers.cookie)["tapug_wss"] ||
+      "";
+    const session = token ? db.sessions[token] : null;
+    const userId = session && session.userId ? session.userId : null;
+    if (!userId) {
+      socket.write("HTTP/1.1 401 Unauthorized\r\n\r\n");
+      socket.destroy();
+      return;
+    }
+    wss.handleUpgrade(req, socket, head, (client) => {
+      client.userId = userId;
+      wss.emit("connection", client, req);
+    });
+  });
+
+  wss.on("connection", (socket, req) => {
+    var userId = socket.userId;
+    socket.join("user:" + userId);
+    socket.on("close", () => {
+      try {
+        socket.leave("user:" + userId);
+      } catch (error) {}
+    });
+  });
 
   const protocol = keyPath && certPath ? "https" : "http";
   const displayHost = HOST === "0.0.0.0" ? "localhost" : HOST;

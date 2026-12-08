@@ -827,6 +827,7 @@
 
   function enterApp(next, greeting) {
     renderAccount(next);
+    connectWebSocket();
     document.documentElement.setAttribute("data-auth", "in");
     finishBoot();
     if (authEl) authEl.setAttribute("aria-hidden", "true");
@@ -851,6 +852,7 @@
     clearErrors(loginForm);
     clearErrors(registerForm);
     setAuthTab("login");
+    disconnectWebSocket();
     if (window.TapUGQR) window.TapUGQR.stop();
   }
 
@@ -861,6 +863,90 @@
       /* Signing out locally should always work. */
     }
     showAuth();
+  }
+
+  /* ---------- realtime (WebSocket to the TapUG demo server) ---------- */
+  var socket = null;
+  var wsToken = null;
+  var wsRetryTimer = 0;
+
+  function connectWebSocket() {
+    if (!store || store.mode !== "online") return;
+    if (!window.WebSocket) return;
+    if (wsRetryTimer) {
+      window.clearTimeout(wsRetryTimer);
+      wsRetryTimer = 0;
+    }
+    store
+      .wsToken()
+      .then(function (token) {
+        wsToken = token;
+        var protocol = window.location.protocol === "https:" ? "wss" : "ws";
+        var wsUrl =
+          protocol +
+          "://" +
+          window.location.host +
+          "/api/ws?token=" +
+          encodeURIComponent(token);
+        var ws = new WebSocket(wsUrl);
+        socket = ws;
+        ws.onmessage = function (event) {
+          var data = null;
+          try {
+            data = JSON.parse(event.data);
+          } catch (error) {
+            return;
+          }
+          if (!data || data.type !== "transfer") return;
+          if (data.direction === "in") {
+            showToast(
+              "You received UGX " +
+                formatUGX(data.amount) +
+                " from " +
+                firstName(data.from && data.from.name)
+            );
+            if (store) {
+              store
+                .me()
+                .then(function (next) {
+                  if (next) renderAccount(next);
+                })
+                .catch(function () {
+                  /* Realtime refresh is best effort. */
+                });
+            }
+          }
+        };
+        ws.onclose = function () {
+          socket = null;
+          if (document.documentElement.getAttribute("data-auth") === "in") {
+            wsRetryTimer = window.setTimeout(connectWebSocket, 3000);
+          }
+        };
+        ws.onerror = function () {
+          try {
+            ws.close();
+          } catch (error) {}
+        };
+      })
+      .catch(function () {
+        wsRetryTimer = window.setTimeout(connectWebSocket, 3000);
+      });
+  }
+
+  function disconnectWebSocket() {
+    if (wsRetryTimer) {
+      window.clearTimeout(wsRetryTimer);
+      wsRetryTimer = 0;
+    }
+    if (socket) {
+      var old = socket;
+      socket = null;
+      try {
+        old.onclose = null;
+        old.close();
+      } catch (error) {}
+    }
   }
 
   /* ---------- store / mode ---------- */
@@ -893,7 +979,7 @@
   }
 
   function closeAllSheets() {
-    ["m-add", "m-send", "m-bills", "m-airtime", "m-tap", "m-qr"].forEach(
+    ["m-add", "m-send", "m-p2p", "m-bills", "m-airtime", "m-tap", "m-qr"].forEach(
       function (id) {
         closeToggle(id);
       }
@@ -1340,6 +1426,65 @@
         reportError(error);
       } finally {
         setBusy(sendForm, false);
+      }
+    });
+  }
+
+  /* ---------- money: send to a person (P2P demo transfer) ---------- */
+  var p2pForm = $("#p2p-form");
+  if (p2pForm) {
+    p2pForm.addEventListener("submit", async function (event) {
+      event.preventDefault();
+      if (!currentUser) return;
+
+      var recipientEl = $("#p2p-recipient");
+      var amountEl = $("#p2p-amt");
+      var pinEl = $("#p2p-pin");
+      var recipient = recipientEl ? String(recipientEl.value || "").trim() : "";
+      var amount = Number(amountEl ? amountEl.value : 0);
+      var pin = pinEl ? pinEl.value : "";
+
+      if (!recipient) {
+        reportError(new Error("Enter the phone number or username of the person."));
+        return;
+      }
+      if (normalizePhone(recipient).length < 9) {
+        reportError(new Error("Enter a valid phone number or username."));
+        return;
+      }
+      if (!Number.isFinite(amount) || amount < 500 || amount > 5000000) {
+        reportError(new Error("Enter an amount between UGX 500 and UGX 5,000,000."));
+        return;
+      }
+      if (!/^\d{4,8}$/.test(pin)) {
+        reportError(new Error("Enter your 4 to 8 digit payment PIN."));
+        return;
+      }
+
+      setBusy(p2pForm, true);
+      var idempotencyKey =
+        "p2p-" + Date.now().toString(36) + "-" + Math.floor(Math.random() * 1000000).toString(36);
+      try {
+        if (!store || store.mode !== "online") {
+          throw new Error("Start the TapUG server to send money to another person.");
+        }
+        var result = await store.transfer({
+          recipient: recipient,
+          amount: amount,
+          pin: pin,
+          idempotencyKey: idempotencyKey
+        });
+        renderAccount(result.account);
+        p2pForm.reset();
+        closeModalById("m-p2p");
+        openResult({
+          title: "Money sent",
+          message: result.message
+        });
+      } catch (error) {
+        reportError(error);
+      } finally {
+        setBusy(p2pForm, false);
       }
     });
   }

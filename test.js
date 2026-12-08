@@ -362,6 +362,93 @@ check("a payment larger than the balance is rejected", async (base) => {
   assert.match(data.error, /Insufficient balance/);
 });
 
+check("a payment PIN is required before sending money", async (base) => {
+  const response = await request(base + "/api/transfers", {
+    method: "POST",
+    body: { recipient: "0757 333 110", amount: 1000, pin: "0000" },
+    headers: { "X-TapUG-CSRF": csrf() }
+  });
+  assert.equal(response.status, 400);
+  const data = await response.json();
+  assert.match(data.error, /payment PIN/i);
+});
+
+check("P2P transfers debit the sender once and replay safely", async (base) => {
+  const pin = await request(base + "/api/me/pin", {
+    method: "POST",
+    body: { pin: "1234" },
+    headers: { "X-TapUG-CSRF": csrf() }
+  });
+  assert.equal(pin.status, 200);
+
+  const before = await request(base + "/api/me");
+  const beforeData = await before.json();
+
+  const freshJar = Object.assign({}, jar);
+  const peer = await request(base + "/api/auth/register", {
+    method: "POST",
+    body: { phone: "0778887766", email: "peer@example.com", password: "password123" }
+  });
+  assert.equal(peer.status, 201);
+  Object.assign(jar, freshJar);
+
+  const send = await request(base + "/api/transfers", {
+    method: "POST",
+    body: {
+      recipient: "0778887766",
+      amount: 1000,
+      pin: "1234",
+      idempotencyKey: "p2p-smoke-1"
+    },
+    headers: {
+      "X-TapUG-CSRF": csrf(),
+      "Idempotency-Key": "p2p-smoke-1"
+    }
+  });
+  assert.equal(send.status, 200);
+  const data = await send.json();
+  assert.equal(data.transfer.type, "transfer");
+  assert.equal(data.transfer.amount, 1000);
+  assert.equal(data.transfer.transferId, data.transaction.id);
+  assert.equal(data.account.user.balance, beforeData.account.user.balance - 1000);
+  assert.equal(data.transaction.dir, "out");
+  assert.equal(data.transaction.category, "transfer");
+
+  const replay = await request(base + "/api/transfers", {
+    method: "POST",
+    body: {
+      recipient: "0778887766",
+      amount: 1000,
+      pin: "1234",
+      idempotencyKey: "p2p-smoke-1"
+    },
+    headers: {
+      "X-TapUG-CSRF": csrf(),
+      "Idempotency-Key": "p2p-smoke-1"
+    }
+  });
+  assert.equal(replay.status, 200);
+  const replayData = await replay.json();
+  assert.equal(replayData.idempotent, true);
+  assert.equal(replayData.account.user.balance, beforeData.account.user.balance - 1000);
+});
+
+check("P2P transfers reject unknown recipients and self sends", async (base) => {
+  const unknown = await request(base + "/api/transfers", {
+    method: "POST",
+    body: { recipient: "9999999999", amount: 1000, pin: "1234" },
+    headers: { "X-TapUG-CSRF": csrf() }
+  });
+  assert.equal(unknown.status, 400);
+
+  const selfSend = await request(base + "/api/transfers", {
+    method: "POST",
+    body: { recipient: "0757 333 110", amount: 1000, pin: "1234" },
+    headers: { "X-TapUG-CSRF": csrf() }
+  });
+  assert.equal(selfSend.status, 400);
+});
+
 check("registration creates a separate account", async (base) => {
   const freshJar = Object.assign({}, jar);
   const response = await request(base + "/api/auth/register", {

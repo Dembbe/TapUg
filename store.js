@@ -520,6 +520,42 @@
       });
     }
 
+    async users() {
+      var data = await this.request("/api/users");
+      return data.users || [];
+    }
+
+    async setPin(payload) {
+      return this.request("/api/me/pin", {
+        method: "POST",
+        body: { pin: payload.pin }
+      });
+    }
+
+    async transfer(payload) {
+      var idempotencyKey =
+        String(payload.idempotencyKey || "") ||
+        "p2p-" +
+          Date.now().toString(36) +
+          "-" +
+          Math.floor(Math.random() * 1000000).toString(36);
+      return this.request("/api/transfers", {
+        method: "POST",
+        headers: { "Idempotency-Key": idempotencyKey },
+        body: {
+          recipient: payload.recipient,
+          amount: payload.amount,
+          pin: payload.pin,
+          idempotencyKey: idempotencyKey
+        }
+      });
+    }
+
+    async wsToken() {
+      var data = await this.request("/api/ws/token");
+      return data.token;
+    }
+
     async resolveMerchant(code) {
       try {
         var data = await this.request(

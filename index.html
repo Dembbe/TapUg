@@ -699,6 +699,11 @@
                     ><svg class="ic"><use href="#i-send" /></svg></span
                   >Send money</label
                 >
+                <label for="m-p2p" class="qa" role="button" tabindex="0"
+                  ><span class="tile"
+                    ><svg class="ic"><use href="#i-user" /></svg></span
+                  >Send to someone</label
+                >
                 <label for="m-qr" class="qa" role="button" tabindex="0"
                   ><span class="tile"
                     ><svg class="ic"><use href="#i-qr" /></svg></span
@@ -970,6 +975,11 @@
                 ><span class="tile"
                   ><svg class="ic"><use href="#i-send" /></svg></span
                 >Send money</label
+              >
+              <label for="m-p2p" class="qa" role="button" tabindex="0"
+                ><span class="tile"
+                  ><svg class="ic"><use href="#i-user" /></svg></span
+                >Send to someone</label
               >
               <label for="m-qr" class="qa" role="button" tabindex="0"
                 ><span class="tile"
@@ -2143,6 +2153,90 @@
           </div>
           <button class="btn btn-primary btn-block" type="submit">
             Continue
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <input type="checkbox" id="m-p2p" class="m-toggle" />
+    <div class="modal">
+      <label for="m-p2p" class="modal-bg" aria-label="Close"></label>
+      <div class="sheet">
+        <div class="sheet-head">
+          <h2>Send to someone</h2>
+          <label for="m-p2p" class="close" aria-label="Close"
+            ><svg class="ic ic-sm"><use href="#i-x" /></svg
+          ></label>
+        </div>
+        <form id="p2p-form" action="#confirm" method="get">
+          <div class="demo-strip" role="note">
+            <strong>Peer-to-peer demo transfer.</strong>
+            <span>
+              Send simulated money to another TapUG user on this device. Real
+              balances never move.
+            </span>
+          </div>
+          <div class="field">
+            <label for="p2p-recipient">Phone number or username</label>
+            <input
+              class="input"
+              id="p2p-recipient"
+              name="recipient"
+              type="text"
+              inputmode="tel"
+              autocomplete="off"
+              placeholder="0771 234 567"
+              required
+            />
+            <span class="hint"
+              >Ask the person to sign in on their own device first, then enter
+              their phone number or username here.</span
+            >
+          </div>
+          <div class="field">
+            <label for="p2p-amt">Amount</label>
+            <div class="prefix-wrap">
+              <span>UGX</span
+              ><input
+                class="input"
+                id="p2p-amt"
+                name="amount"
+                type="number"
+                inputmode="numeric"
+                min="500"
+                step="100"
+                placeholder="20000"
+                required
+              />
+            </div>
+            <span class="hint">Minimum UGX 500. This is fake demo money.</span>
+          </div>
+          <div class="field">
+            <label for="p2p-pin">Payment PIN</label>
+            <div class="pw-wrap">
+              <input
+                class="input"
+                id="p2p-pin"
+                name="pin"
+                type="password"
+                inputmode="numeric"
+                autocomplete="off"
+                placeholder="4 to 8 digits"
+                required
+              />
+              <button
+                class="pw-toggle"
+                type="button"
+                data-pw-toggle="p2p-pin"
+                aria-label="Show payment PIN"
+              >
+                <svg class="ic ic-sm"><use href="#i-eye" /></svg>
+              </button>
+            </div>
+            <span class="hint">Your own payment PIN, set from Security.</span>
+          </div>
+          <button class="btn btn-primary btn-block" type="submit">
+            Send money
           </button>
         </form>
       </div>
